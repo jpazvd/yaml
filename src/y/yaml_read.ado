@@ -1,7 +1,15 @@
 *******************************************************************************
 * yaml_read
-*! v 2.0.0   26Jul2026               by Joao Pedro Azevedo (UNICEF)
+*! v 2.1.0   04Dec2026               by Joao Pedro Azevedo (UNICEF)
 * Read YAML file into Stata (dataset by default, or frame)
+* v2.1.0: reads back what yaml write 2.1.0 writes. (1) Inside single quotes a
+*         doubled quote is one quote ('it''s' is it's); (2) a quoted empty
+*         value ('' or "") is a string, not a parent; (3) a line opening with
+*         a single-quoted key ('a: b': v) is split after the closing quote;
+*         (4) a quoted | or [ is text; (5) rawkeys keeps keys as written;
+*         (6) the canonical parser trims, tests and splits each line in Mata
+*         and never expands it, so a backtick or a double quote followed by
+*         a single quote no longer fails the read with r(132) (#42).
 * v1.9.2: Strip quotes from list item values in canonical parser (parity with Mata bulk)
 * v1.9.1: Fix parent_stack contamination for sibling keys; add source_org to indicators preset
 * v1.9.0: INDICATORS preset for wbopendata/unicefdata indicator metadata
@@ -17,7 +25,7 @@ program define yaml_read, rclass
     syntax using/ [, Locals Scalars FRAME(string) Prefix(string) Replace Verbose ///
         FASTREAD FIELDS(string) LISTKEYS(string) CACHE(string) ///
         TARGETS(string) EARLYEXIT STREAM BLOCKSCALARS INDEX(string) STRL ///
-        BULK COLLAPSE COLFIELDS(string) MAXLEVEL(integer 0) INDICATORS]
+        BULK COLLAPSE COLFIELDS(string) MAXLEVEL(integer 0) INDICATORS RAWKEYS]
     
     * INDICATORS preset: auto-set bulk, collapse, and default colfields
     if ("`indicators'" != "") {
@@ -64,6 +72,16 @@ program define yaml_read, rclass
     }
     if ("`collapse'" != "" & "`fastread'" != "") {
         di as err "collapse is not compatible with fastread"
+        exit 198
+    }
+    * rawkeys keeps keys as written (no folding of space, - and . to _), so
+    * they are not valid macro or scalar names, and a cache holds one form.
+    if ("`rawkeys'" != "" & ("`locals'" != "" | "`scalars'" != "")) {
+        di as err "rawkeys is not compatible with locals/scalars"
+        exit 198
+    }
+    if ("`rawkeys'" != "" & "`cache'" != "") {
+        di as err "rawkeys is not compatible with cache()"
         exit 198
     }
     if ("`collapse'" != "" & ("`locals'" != "" | "`scalars'" != "")) {
@@ -294,11 +312,11 @@ program define yaml_read, rclass
     if ("`bulk'" != "" & `skip_parse' == 0) {
         if (`use_frame' == 1) {
             frame `frame' {
-                _yaml_mataread using "`using'", `blockscalars'
+                _yaml_mataread using "`using'", `blockscalars' `rawkeys'
             }
         }
         else {
-            _yaml_mataread using "`using'", `blockscalars'
+            _yaml_mataread using "`using'", `blockscalars' `rawkeys'
         }
 
         * Post-process: clean up and label
@@ -421,9 +439,12 @@ program define yaml_read, rclass
         local targets_list = subinstr("`targets_list'", ";", " ", .)
         foreach t of local targets_list {
             local n_targets = `n_targets' + 1
-            local target`n_targets' = subinstr("`t'", "-", "_", .)
-            local target`n_targets' = subinstr("`target`n_targets''", " ", "_", .)
-            local target`n_targets' = subinstr("`target`n_targets''", ".", "_", .)
+            local target`n_targets' "`t'"
+            if ("`rawkeys'" == "") {
+                local target`n_targets' = subinstr("`t'", "-", "_", .)
+                local target`n_targets' = subinstr("`target`n_targets''", " ", "_", .)
+                local target`n_targets' = subinstr("`target`n_targets''", ".", "_", .)
+            }
             local found`n_targets' = 0
         }
     }
@@ -447,35 +468,19 @@ program define yaml_read, rclass
 
         while r(eof) == 0 | `has_pending' == 1 {
         if (`has_pending' == 1) {
-            local line `"`pending_line'"'
+            mata: _yaml_set("line", "pending_line")
             local has_pending = 0
         }
         local linenum = `linenum' + 1
-        
-        * Skip empty lines and comments
-        local trimmed = ""
-        local indent = 0
-        local is_list = 0
-        if ("`stream'" != "") {
-            _yaml_tokenize_line, line(`"`line'"')
-            local trimmed `"`s(trimmed)'"'
-            local indent = `s(indent)'
-            local is_list = `s(is_list)'
-        }
-        else {
-            local trimmed = strtrim(`"`line'"')
-            if (`"`trimmed'"' == "" | substr(`"`trimmed'"', 1, 1) == "#") {
-                file read `fh' line
-                continue
-            }
-            * Calculate indentation (count leading spaces)
-            local templine `"`line'"'
-            while (substr(`"`templine'"', 1, 1) == " ") {
-                local indent = `indent' + 1
-                local templine = substr(`"`templine'"', 2, .)
-            }
-        }
-        if (`"`trimmed'"' == "" | substr(`"`trimmed'"', 1, 1) == "#") {
+
+        * Trim the line, count its indentation, skip empty lines and comments.
+        * Done in Mata (_yaml_line), which never expands the line: a backtick
+        * or a double quote followed by a single quote used to fail the whole
+        * read with r(132) (#42). stream gives the same result as before.
+        mata: _yaml_line("line", "trimmed", "_ln_")
+        local indent = `_ln_ind'
+        local is_list = `_ln_dash'
+        if (`_ln_skip') {
             file read `fh' line
             continue
         }
@@ -521,7 +526,7 @@ program define yaml_read, rclass
             * Same indent = sibling. Restore parent_stack for non-list
             * key-value pairs so a preceding parent key (e.g. topic_ids:)
             * does not contaminate its sibling (e.g. topic_names:).
-            if (substr(`"`trimmed'"', 1, 2) != "- ") {
+            if (!`_ln_dash') {
                 local parent_stack "`parent_`n_levels''"
             }
         }
@@ -531,18 +536,13 @@ program define yaml_read, rclass
         local level = `n_levels'
         if (`level' > `max_level') local max_level = `level'
         
-        * Check if it's a list item (starts with -)
-        if ("`stream'" == "") {
-            local is_list = (substr(`"`trimmed'"', 1, 2) == "- ")
-        }
-
         * ----- Sequence-of-mappings item: "- key: value" (v2.0.0) -----------
         * The item becomes a structural row <list>_N (type list_map); its
         * inline first pair and the following deeper-indented lines are
         * parsed as ordinary key:value children of <list>_N. One flat
         * mapping level per item is supported.
         if (`is_list') {
-            local item_probe = strtrim(substr(`"`trimmed'"', 3, .))
+            mata: _yaml_rest("item_probe", "trimmed")
             mata: _yaml_seq("item_probe")
             if (`_isseq') {
 
@@ -607,7 +607,7 @@ program define yaml_read, rclass
                 if (`level' > `max_level') local max_level = `level'
 
                 * Hand the inline first pair to the key:value logic below
-                local trimmed `"`item_probe'"'
+                mata: _yaml_set("trimmed", "item_probe")
                 local is_list = 0
             }
         }
@@ -615,7 +615,7 @@ program define yaml_read, rclass
 
         if (`is_list') {
             * List item - store as separate row with type "list_item"
-            local item_value = strtrim(substr(`"`trimmed'"', 3, .))
+            mata: _yaml_rest("item_value", "trimmed")
 
             * Strip one matching pair of outer quotes. This is done in Mata, not with
             * substr(`"`value'"', 1, 1), because expanding a macro into an expression
@@ -640,7 +640,7 @@ program define yaml_read, rclass
             }
             
             local vtype "list_item"
-            local value `"`item_value'"'
+            mata: _yaml_set("value", "item_value")
             
             * The parent for list items is the list key itself
             local this_parent "`last_key'"
@@ -678,13 +678,13 @@ program define yaml_read, rclass
                 local parent_key "`this_parent'"
                 qui count if key == "`parent_key'"
                 if (r(N) > 0) {
-                    qui replace value = value + " " + "`item_value'" if key == "`parent_key'"
+                    mata: _yaml_dsapp("parent_key", "item_value")
                 }
             }
             
             * For locals, append to existing
             if ("`locals'" != "") {
-                local `prefix'`last_key' "``prefix'`last_key'' `item_value'"
+                mata: _yaml_cat("`prefix'`last_key'", "item_value")
             }
 
             * Early-exit check for targets
@@ -709,13 +709,16 @@ program define yaml_read, rclass
             * bookkeeping for the level (the list is over)
             local mapitem_key_`n_levels' ""
 
-            * Key-value pair or nested key
-            local colon_pos = strpos(`"`trimmed'"', ":")
+            * Key-value pair or nested key. A line that opens with a
+            * single-quoted key ('a: b': value) is split in Mata at the colon
+            * after the closing quote (_yaml_qkey sets colon_pos, key, value).
+            mata: _yaml_qkey("trimmed")
+            if (!`_kq') {
+                mata: _yaml_kv("trimmed")
+            }
 
             if (`colon_pos' > 0) {
-                local key = strtrim(substr(`"`trimmed'"', 1, `colon_pos' - 1))
-                local value = strtrim(substr(`"`trimmed'"', `colon_pos' + 1, .))
-                
+
                 * Reset vtype for this new key-value pair
                 local vtype ""
                 
@@ -731,32 +734,24 @@ program define yaml_read, rclass
                     local block_val ""
                     file read `fh' line
                     while (r(eof) == 0) {
-                        local next_trim = strtrim(`"`line'"')
-                        local next_indent = 0
-                        local tmp `"`line'"'
-                        while (substr(`"`tmp'"', 1, 1) == " ") {
-                            local next_indent = `next_indent' + 1
-                            local tmp = substr(`"`tmp'"', 2, .)
-                        }
-                        if (`"`next_trim'"' != "" & `next_indent' <= `block_indent') {
-                            local pending_line `"`line'"'
+                        mata: _yaml_line("line", "next_trim", "_nx_")
+                        local next_indent = `_nx_ind'
+                        if (!`_nx_e' & `next_indent' <= `block_indent') {
+                            mata: _yaml_set("pending_line", "line")
                             local has_pending = 1
                             continue, break
                         }
-                        if (`"`next_trim'"' != "") {
-                            if (`"`block_val'"' == "") {
-                                local block_val `"`next_trim'"'
-                            }
-                            else if ("`block_style'" == "|" | "`block_style'" == "|-") {
-                                local block_val = `"`block_val'"' + char(10) + `"`next_trim'"'
+                        if (!`_nx_e') {
+                            if ("`block_style'" == "|" | "`block_style'" == "|-") {
+                                mata: _yaml_bjoin("block_val", "next_trim", char(10))
                             }
                             else {
-                                local block_val = `"`block_val'"' + " " + `"`next_trim'"'
+                                mata: _yaml_bjoin("block_val", "next_trim", " ")
                             }
                         }
                         file read `fh' line
                     }
-                    local value `"`block_val'"'
+                    mata: _yaml_set("value", "block_val")
                 }
 
                 * Continuation lines: plain scalar spanning multiple lines
@@ -765,22 +760,14 @@ program define yaml_read, rclass
                 if (`_vn' > 0 & `has_pending' == 0 & !`_yq_blk') {
                     file read `fh' line
                     while (r(eof) == 0) {
-                        local next_trim = strtrim(`"`line'"')
-                        local next_indent = 0
-                        local tmp `"`line'"'
-                        while (substr(`"`tmp'"', 1, 1) == " ") {
-                            local next_indent = `next_indent' + 1
-                            local tmp = substr(`"`tmp'"', 2, .)
-                        }
+                        mata: _yaml_line("line", "next_trim", "_nx_")
+                        local next_indent = `_nx_ind'
                         * Continuation if: deeper indent, not empty/comment, not list, not key:value.
                         * A line ending in ':' is a parent key, never a plain-scalar
                         * continuation (YAML forbids key-shaped plain continuations).
-                        if (`next_indent' <= `indent' | `"`next_trim'"' == "" | ///
-                            substr(`"`next_trim'"', 1, 1) == "#" | ///
-                            substr(`"`next_trim'"', 1, 2) == "- " | ///
-                            substr(`"`next_trim'"', -1, 1) == ":" | ///
-                            (strpos(`"`next_trim'"', ":") > 0 & strpos(`"`next_trim'"', ": ") > 0)) {
-                            local pending_line `"`line'"'
+                        if (`next_indent' <= `indent' | `_nx_skip' | `_nx_dash' | ///
+                            `_nx_endc' | `_nx_kv') {
+                            mata: _yaml_set("pending_line", "line")
                             local has_pending = 1
                             continue, break
                         }
@@ -801,10 +788,14 @@ program define yaml_read, rclass
                     local full_key "`parent_stack'_`key'"
                 }
                 
-                * Clean key name (replace spaces and special chars with underscore)
-                local full_key = subinstr("`full_key'", " ", "_", .)
-                local full_key = subinstr("`full_key'", "-", "_", .)
-                local full_key = subinstr("`full_key'", ".", "_", .)
+                * Clean key name (replace spaces and special chars with underscore).
+                * rawkeys keeps the key as written, so codes such as
+                * PV_CHLD_DPRV-S-L1-HS or SP.POP.TOTL can be written back.
+                if ("`rawkeys'" == "") {
+                    local full_key = subinstr("`full_key'", " ", "_", .)
+                    local full_key = subinstr("`full_key'", "-", "_", .)
+                    local full_key = subinstr("`full_key'", ".", "_", .)
+                }
                 
                 * Create truncated key for locals/scalars (prefix + key <= 32 chars)
                 local prefixlen = length("`prefix'")
@@ -823,7 +814,10 @@ program define yaml_read, rclass
                 * Determine type and save current parent for storage
                 local this_parent "`parent_stack'"
                 
-                if (`_vn' == 0) {
+                * An empty value makes the key a parent - unless it was
+                * written as a quoted empty string ('' or ""), which is a
+                * string with no characters (v2.1.0).
+                if (`_vn' == 0 & !`was_quoted') {
                     local vtype "parent"
                     * This key becomes a parent for nested items AFTER storing
                     local last_key "`full_key'"
@@ -834,8 +828,15 @@ program define yaml_read, rclass
                         local vtype "string"
                     }
                     else {
-                        capture confirm number `value'
-                        if (_rc == 0) {
+                        * a value holding a quote or a backtick is not a number,
+                        * and expanding it would fail (#42)
+                        mata: _yaml_plain("value")
+                        local _isnum = 0
+                        if (`_vsafe') {
+                            capture confirm number `value'
+                            local _isnum = (_rc == 0)
+                        }
+                        if (`_isnum') {
                             local vtype "numeric"
                         }
                     }
@@ -888,11 +889,13 @@ program define yaml_read, rclass
 
                 if ("`locals'" != "") {
                     * Store as return local (using truncated key)
-                    if (`"`value'"' != "") {
-                        return local `prefix'`short_key' `"`value'"'
-                        
+                    local _vl : length local value
+                    if (`_vl' > 0) {
+                        return local `prefix'`short_key' : copy local value
+
                         if ("`verbose'" != "") {
-                            di as text "  `prefix'`short_key' = " as result `"`value'"'
+                            di as text "  `prefix'`short_key' = " _c
+                            mata: printf("{res}%s{txt}\n", st_local("value"))
                         }
                     }
                 }
@@ -1110,8 +1113,111 @@ version 14.0
 capture mata: mata drop _yaml_q()
 capture mata: mata drop _yaml_seq()
 capture mata: mata drop _yaml_cat()
+capture mata: mata drop _yaml_qend()
+capture mata: mata drop _yaml_qkey()
+capture mata: mata drop _yaml_line()
+capture mata: mata drop _yaml_set()
+capture mata: mata drop _yaml_rest()
+capture mata: mata drop _yaml_kv()
+capture mata: mata drop _yaml_bjoin()
+capture mata: mata drop _yaml_plain()
+capture mata: mata drop _yaml_dsapp()
 
 mata:
+
+// Line primitives (v2.1.0, #42). The canonical parser used to trim, test and
+// split each line with Stata expressions such as strtrim(`"`line'"'). Expanding
+// the line re-exposes its characters to Stata's parser: a backtick anywhere
+// (comments included) opens a macro reference, and a double quote followed by
+// a single quote closes the compound quotes early, so the whole read failed
+// with r(132). These read the line with st_local(), which never expands it.
+
+// the line in local src: sets local tname to it without leading and trailing
+// blanks, and
+//   pfx ind   number of leading spaces
+//   pfx e     the trimmed line is empty
+//   pfx skip  empty or a comment
+//   pfx dash  starts with "- "
+//   pfx endc  ends with ":"
+//   pfx kv    contains ": "
+void _yaml_line(string scalar src, string scalar tname, string scalar pfx)
+{
+    string scalar l, t
+    real scalar i, n
+
+    l = st_local(src)
+    t = strtrim(l)
+    n = strlen(l)
+    i = 1
+    while (i <= n & substr(l, i, 1) == " ") i++
+    st_local(tname, t)
+    st_local(pfx + "ind",  strofreal(i - 1))
+    st_local(pfx + "e",    strofreal(t == ""))
+    st_local(pfx + "skip", strofreal(t == "" | substr(t, 1, 1) == "#"))
+    st_local(pfx + "dash", strofreal(substr(t, 1, 2) == "- "))
+    st_local(pfx + "endc", strofreal(t != "" & substr(t, strlen(t), 1) == ":"))
+    st_local(pfx + "kv",   strofreal(strpos(t, ": ") > 0))
+}
+
+// a := b
+void _yaml_set(string scalar a, string scalar b)
+{
+    st_local(a, st_local(b))
+}
+
+// a := the list item in b ("- x"), without the dash and blanks
+void _yaml_rest(string scalar a, string scalar b)
+{
+    st_local(a, strtrim(substr(st_local(b), 3, .)))
+}
+
+// split the line in macname at its first colon: sets colon_pos and, when
+// there is a colon, key and value
+void _yaml_kv(string scalar macname)
+{
+    string scalar t
+    real scalar c
+
+    t = st_local(macname)
+    c = strpos(t, ":")
+    st_local("colon_pos", strofreal(c))
+    if (c) {
+        st_local("key",   strtrim(substr(t, 1, c - 1)))
+        st_local("value", strtrim(substr(t, c + 1, .)))
+    }
+}
+
+// a := b if a is empty, else a + sep + b   (block scalar lines)
+void _yaml_bjoin(string scalar a, string scalar b, string scalar sep)
+{
+    if (st_local(a) == "") st_local(a, st_local(b))
+    else st_local(a, st_local(a) + sep + st_local(b))
+}
+
+// dataset option: append " " + the list item in local b to the value of every
+// row whose key is the content of local a
+void _yaml_dsapp(string scalar a, string scalar b)
+{
+    real colvector r
+    real scalar i
+
+    r = selectindex(st_sdata(., "key") :== st_local(a))
+    for (i = 1; i <= rows(r); i++) {
+        st_sstore(r[i], "value", st_sdata(r[i], "value") + " " + st_local(b))
+    }
+}
+
+// sets _vsafe: 1 if the value in macname can be expanded (it holds no quote,
+// backtick, dollar sign or backslash). A number never holds one, so a value
+// that does is not tested with confirm number.
+void _yaml_plain(string scalar macname)
+{
+    string scalar v
+
+    v = st_local(macname)
+    st_local("_vsafe", strofreal(!(strpos(v, char(96)) | strpos(v, char(34)) |
+        strpos(v, char(39)) | strpos(v, char(36)) | strpos(v, char(92)))))
+}
 
 // strip one matching pair of outer quotes (if dostrip) and classify:
 //   pfx q    1 if a quote pair was removed
@@ -1131,14 +1237,18 @@ void _yaml_q(string scalar macname, string scalar pfx, real scalar dostrip)
     q = (n >= 2 & f == substr(v, n, 1) & (f == char(34) | f == char(39)))
     if (q & dostrip) {
         v = substr(v, 2, n - 2)
+        // inside single quotes a doubled quote is one quote (v2.1.0). A
+        // double-quoted value is left as written: backslashes are data.
+        if (f == char(39)) v = subinstr(v, char(39) + char(39), char(39))
         st_local(macname, v)
         n = strlen(v)
         f = substr(v, 1, 1)
     }
     st_local(pfx + "q",    strofreal(q & dostrip))
     st_local(pfx + "n",    strofreal(n))
-    st_local(pfx + "blk",  strofreal(v == "|" | v == "|-" | v == ">" | v == ">-"))
-    st_local(pfx + "flow", strofreal(f == "{" | f == "["))
+    // a quoted "|" or "[x]" is text, not a block indicator or a flow start
+    st_local(pfx + "blk",  strofreal(!(q & dostrip) & (v == "|" | v == "|-" | v == ">" | v == ">-")))
+    st_local(pfx + "flow", strofreal(!(q & dostrip) & (f == "{" | f == "[")))
     st_local(pfx + "bool", strofreal(2*(v=="false"|v=="False"|v=="FALSE"|v=="no"|v=="No"|v=="NO") + (v=="true"|v=="True"|v=="TRUE"|v=="yes"|v=="Yes"|v=="YES")))
     st_local(pfx + "null", strofreal(v == "null" | v == "~"))
 }
@@ -1146,17 +1256,70 @@ void _yaml_q(string scalar macname, string scalar pfx, real scalar dostrip)
 // sets _isseq: item is an (unquoted) mapping, outside the one-scalar model
 void _yaml_seq(string scalar macname)
 {
-    string scalar v, f
+    string scalar v, f, rest
+    real scalar e
 
     v = st_local(macname)
     f = substr(v, 1, 1)
-    st_local("_isseq", strofreal(f != char(34) & f != char(39) & regexm(v, "^[^:#]+:([ ]|$)")))
+    if (f == char(39)) {
+        // a single-quoted first key ('a: b': 1) opens a mapping item too
+        e = _yaml_qend(v)
+        rest = (e ? substr(v, e + 1, .) : "")
+        st_local("_isseq", strofreal(e > 0 & regexm(rest, "^[ ]*:([ ]|$)")))
+        return
+    }
+    st_local("_isseq", strofreal(f != char(34) & regexm(v, "^[^:#]+:([ ]|$)")))
 }
 
 // a := a + " " + b   (plain-scalar continuation join)
 void _yaml_cat(string scalar a, string scalar b)
 {
     st_local(a, st_local(a) + " " + st_local(b))
+}
+
+// position of the quote that closes the single-quoted scalar opening v
+// (a doubled quote inside it is data); 0 if it never closes
+real scalar _yaml_qend(string scalar v)
+{
+    real scalar i, n
+
+    n = strlen(v)
+    i = 2
+    while (i <= n) {
+        if (substr(v, i, 1) == char(39)) {
+            if (substr(v, i + 1, 1) == char(39)) {
+                i = i + 2
+                continue
+            }
+            return(i)
+        }
+        i++
+    }
+    return(0)
+}
+
+// A line that opens with a single-quoted key, as yaml write emits for a key
+// that is not a plain scalar ('a: b': value), must be split at the colon
+// AFTER the closing quote, not at the first colon. Sets _kq (1 if the line
+// is such a pair) and, when it is, colon_pos, key and value. The key keeps
+// its quotes, as every quoted key always has in this package.
+void _yaml_qkey(string scalar macname)
+{
+    string scalar t, rest
+    real scalar e, c
+
+    t = st_local(macname)
+    st_local("_kq", "0")
+    if (substr(t, 1, 1) != char(39)) return
+    e = _yaml_qend(t)
+    if (!e) return
+    rest = substr(t, e + 1, .)
+    c = strpos(rest, ":")
+    if (!c | strtrim(substr(rest, 1, c - 1)) != "") return
+    st_local("_kq", "1")
+    st_local("colon_pos", strofreal(e + c))
+    st_local("key", substr(t, 1, e))
+    st_local("value", strtrim(substr(rest, c + 1, .)))
 }
 
 end

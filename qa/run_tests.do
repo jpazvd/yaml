@@ -52,6 +52,9 @@ foreach arg of local args {
 		di as text "  REG-16   quote characters in values parse (BUG-14)"
 		di as text "  REG-17   BUG-15 counterfactual (v2.0.0 fails, current passes)"
 		di as text "  REG-18   RR suite, 16 checks (RR-01..RR-16)"
+		di as text "  REG-19   yaml write quotes unsafe values; value and type round-trip"
+		di as text "  REG-20   yaml write output read by an outside parser (PyYAML)"
+		di as text "  REG-21   canonical parser reads backticks and quote pairs (#42)"
 		di as text ""
 		di as text "  Feature Tests (v1.6.0):"
 		di as text "  FEAT-01  embedded double quotes via Mata st_sstore"
@@ -551,6 +554,67 @@ if "`target_test'" == "" | "`target_test'" == "REG-18" {
 	}
 	else {
 		test_fail, id("REG-18") msg("test_rr_regressions.do failed (rc=`erc')")
+	}
+}
+
+* REG-19: yaml write quotes what plain YAML would misread, and yaml read
+* returns the value and the type written (v2.1.0). On 2.0.1 it fails at the
+* first check: a value with ": " or a leading "[" was written as it is, and a
+* quoted '1.0' came back as a number.
+if "`target_test'" == "" | "`target_test'" == "REG-19" {
+	test_start, id("REG-19") desc("yaml write quotes unsafe values; value and type round-trip")
+	capture quietly do "`qadir'/scripts/test_write_quoting.do"
+	local erc = _rc
+	qui do "`qadir'/_define_helpers.do"
+	if `erc' == 0 {
+		test_pass, id("REG-19")
+	}
+	else {
+		test_fail, id("REG-19") msg("test_write_quoting.do failed (rc=`erc')")
+	}
+}
+
+* REG-20: the file yaml write produces is read by an OUTSIDE parser. yaml read
+* is lenient where the old writer was loose, so the package's own round trip
+* passed on files nothing else could read. Needs Stata 16+ with Python and
+* PyYAML: without them the test is SKIPPED and says so. It is never counted
+* as passed without having run.
+if "`target_test'" == "" | "`target_test'" == "REG-20" {
+	test_start, id("REG-20") desc("yaml write output read by an outside parser (PyYAML)")
+	local _havepy = 0
+	if (c(stata_version) >= 16) {
+		capture python: import yaml
+		local _havepy = (_rc == 0)
+	}
+	if `_havepy' {
+		capture quietly do "`qadir'/scripts/test_write_external.do"
+		local erc = _rc
+		qui do "`qadir'/_define_helpers.do"
+		if `erc' == 0 {
+			test_pass, id("REG-20")
+		}
+		else {
+			test_fail, id("REG-20") msg("test_write_external.do failed (rc=`erc')")
+		}
+	}
+	else {
+		test_skip, id("REG-20") msg("needs Stata 16+ with Python and PyYAML; yaml write output was NOT checked by an outside parser")
+	}
+}
+
+* REG-21: the canonical parser reads a line with a backtick (comments
+* included) or a double quote followed by a single quote (issue #42). Up to
+* 2.0.1 one such line failed the whole read with r(132).
+if "`target_test'" == "" | "`target_test'" == "REG-21" {
+	test_start, id("REG-21") desc("canonical parser reads backticks and quote pairs (#42)")
+	capture quietly do "`qadir'/scripts/test_issue42_lines.do"
+	local erc = _rc
+	qui do "`qadir'/_define_helpers.do"
+	if `erc' == 0 {
+		test_pass, id("REG-21")
+	}
+	else {
+		test_fail, id("REG-21") msg("test_issue42_lines.do failed (rc=`erc')")
 	}
 }
 

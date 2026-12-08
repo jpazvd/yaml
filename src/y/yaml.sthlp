@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 2.0.1  06Aug2026}{...}
+{* *! version 2.1.0  04Dec2026}{...}
 {vieweralsosee "yaml examples" "help yaml_examples"}{...}
 {vieweralsosee "yaml what's new" "help yaml_whatsnew"}{...}
 {vieweralsosee "" "--"}{...}
@@ -14,7 +14,7 @@
 {viewerjumpto "References" "yaml##references"}{...}
 {viewerjumpto "Author" "yaml##author"}{...}
 {hline}
-{cmd:help yaml}{right:{bf:version 2.0.1}}
+{cmd:help yaml}{right:{bf:version 2.1.0}}
 {hline}
 
 {title:Title}
@@ -80,7 +80,7 @@ reports the full frame name, including the prefix (e.g., {cmd:yaml_cfg}).
 {cmd:yaml read}
 {cmd:using} {it:filename}
 [{cmd:,} {opt frame(name)} {opt l:ocals} {opt s:calars} {opt p:refix(string)} {opt replace} {opt v:erbose}
-{opt fastread} {opt fields(string)} {opt listkeys(string)} {opt cache(string)}]
+{opt fastread} {opt fields(string)} {opt listkeys(string)} {opt cache(string)} {opt rawkeys}]
 
 {pstd}
 Reads a YAML file and parses its contents into the current dataset (default) or a frame.
@@ -100,7 +100,7 @@ Reads a YAML file and parses its contents into the current dataset (default) or 
 {synopt:{opt blockscalars}}capture block scalars ({cmd:|}, {cmd:>}) in any parse mode (opt-in){p_end}
 {synopt:{opt targets(string)}}early-exit targets for canonical parse (exact keys){p_end}
 {synopt:{opt earlyexit}}stop parsing once all targets are found (canonical){p_end}
-{synopt:{opt stream}}use streaming tokenization for canonical parse{p_end}
+{synopt:{opt stream}}accepted for compatibility; since 2.1.0 the canonical parser always tokenizes lines in Mata, so it changes nothing{p_end}
 {synopt:{opt index(string)}}materialize an index frame for repeated queries; the name takes the {cmd:yaml_} prefix like {opt frame()} (Stata 16+){p_end}
 {synopt:{opt cache(string)}}cache parsed results in a frame (Stata 16+){p_end}
 {synopt:{opt bulk}}use Mata bulk-load parser for high-performance parsing{p_end}
@@ -109,6 +109,7 @@ Reads a YAML file and parses its contents into the current dataset (default) or 
 {synopt:{opt maxlevel(#)}}limit collapsed columns by depth (1=no underscores, 2=one underscore, etc.){p_end}
 {synopt:{opt indicators}}preset for wbopendata/unicefdata indicator metadata (implies bulk collapse){p_end}
 {synopt:{opt strl}}use strL storage for values exceeding 2045 characters{p_end}
+{synopt:{opt rawkeys}}keep keys as written: no folding of spaces, hyphens and dots to underscores{p_end}
 {synoptline}
 
 {pstd}
@@ -152,7 +153,22 @@ instead of storing a corrupted representation.
 {bf:Quoting:} one rule applies in all parse modes (canonical, fast-read,
 bulk): surrounding quotes are stripped only when the first and last
 characters of the value are the same quote character; quoted values are
-always typed {cmd:string}; escape sequences are kept literal.
+always typed {cmd:string}. Inside single quotes a doubled quote is one quote
+({cmd:'it''s'} is read as {cmd:it's}); inside double quotes backslash
+sequences are kept literal, so a Windows path in double quotes is read as
+written. A quoted empty value ({cmd:''} or {cmd:""}) is a {cmd:string} with
+no characters, not a parent.
+
+{pstd}
+{bf:Keys:} by default the canonical parser folds spaces, hyphens and dots in
+a key to underscores, so that keys can be used as Stata names; two keys that
+differ only in those characters ({cmd:a-b} and {cmd:a_b}) become one. Specify
+{opt rawkeys} to keep every key as written, so that codes used as keys
+({cmd:PV_CHLD_DPRV-S-L1-HS}, {cmd:SP.POP.TOTL}) can be written back
+unchanged. {opt rawkeys} is not allowed with {opt locals}, {opt scalars} or
+{opt cache()}. A quoted key keeps its quotes in every mode ({cmd:'1'} is
+stored as {cmd:'1'}); a line that opens with a single-quoted key is split
+at the colon after the closing quote, so a key may contain a colon.
 
 {pstd}
 {bf:Performance options:} the following opt-in options trade generality for
@@ -211,6 +227,35 @@ read-write cycle preserves YAML literals. Sequence-of-mappings rows (type
 pair folded onto the dash line and the remaining children indented beneath it.
 
 {pstd}
+{bf:Quoting:} a value or key is written as a plain scalar when that is safe,
+and single-quoted (with any {cmd:'} doubled) when plain YAML would read it
+differently: text containing a colon followed by a space or a space
+followed by {cmd:#}; a leading {cmd:[ ] {c -(} {c )-} & * ! | > ' " % @ ,} or
+backtick; a leading {cmd:-}, {cmd:?} or {cmd::} followed by a space; leading
+or trailing blanks; and the empty string, written as {cmd:''}. A row of
+type {cmd:string} is also quoted when {cmd:yaml read} would otherwise read
+it back as a number, a boolean or null ({cmd:'1.0'}, {cmd:'007'},
+{cmd:'yes'}), so its type survives a read-write cycle. A value with line
+breaks is written as a literal block ({cmd:|-}; read it back with
+{opt blockscalars}), or double-quoted with escaped line breaks when a block
+cannot hold it exactly. Values that need none of this are written exactly
+as in earlier versions.
+
+{pstd}
+Limits remain. A string that is a date ({cmd:2026-12-04}) or
+{cmd:on}/{cmd:off} is written plain: {cmd:yaml read} returns these as
+strings whether or not they were quoted, and quoting them would change
+files that had them plain; other YAML parsers read them as a date or a
+boolean. The same holds for a few other forms other parsers type
+({cmd:Null}, {cmd:.inf}, {cmd:0x1F}, {cmd:1_000}, and keys such as
+{cmd:yes:}). List items carry no scalar type, so a quoted number in a list
+({cmd:- '007'}) is written back unquoted. A value written double-quoted is
+read back with its backslash sequences literal ({cmd:yaml read} does not
+decode them). A list item with line breaks is written as a block that
+{cmd:yaml read} does not read back: its lines are lost, and the next item
+in the list restarts at 1, so its key repeats.
+
+{pstd}
 {bf:Reproducible output:} by default the header is a single fixed
 {cmd:# Generated by Stata yaml write} line with no wall-clock timestamp, so a
 written file is byte-for-byte reproducible across runs (useful under version
@@ -222,7 +267,8 @@ control and for regression testing). Specify {opt timestamp} to record a
 rows between {cmd:yaml read} and {cmd:yaml write} changes the output and can
 misplace children relative to their parents; list indices are not
 renumbered. Comments and the original quoting style are not preserved: the
-output is a normalized rendering of the stored rows.
+output is a normalized rendering of the stored rows, quoted where YAML
+requires it.
 
 {pstd}
 {bf:Note:} To write scalar values to YAML, create scalars first, then use the {opt scalars()} option.
@@ -1178,6 +1224,15 @@ The {opt frame()} option requires Stata 16.0 or later.
 {phang2}- Complex keys{p_end}
 {phang2}- Flow style ({c -(}key: value{c )-}){p_end}
 {phang2}- Document markers (---){p_end}
+
+{pstd}
+Since version 2.1.0 the canonical parser reads a line that contains a
+backtick, or a double quote immediately followed by a single quote; before,
+such a line stopped the whole read with r(132). The {opt fastread} parser
+still expands lines and stops with r(132) on such a line; use the default
+parser or {opt bulk}. Keys are still expanded: a key that contains a
+backtick, a double quote or a dollar sign is not supported, and may be
+altered silently rather than refused.
 
 {pstd}
 {bf:Block scalars} (multi-line strings with {cmd:|} or {cmd:>}) are supported via

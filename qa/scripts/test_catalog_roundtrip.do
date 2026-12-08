@@ -6,8 +6,9 @@
 *! across writes made in different seconds. This test checks the two properties
 *! that DO hold:
 *!   (a) data preservation: read(orig) and read(write(read(orig))) carry the
-*!       same key / value / parent (values compared trimmed, since quoting and
-*!       quote-protected whitespace normalize);
+*!       same key / value / parent / type (values compared trimmed). Type is
+*!       compared since v2.1.0: before it, a quoted '1.0' or 'yes' was written
+*!       unquoted and came back as a number or a boolean, unnoticed here;
 *!   (b) byte idempotence modulo the writer's own timestamp: two successive
 *!       writes of the normalized form are identical once the "# Date:" /
 *!       "# Generated" header lines are removed.
@@ -46,7 +47,7 @@ foreach f in unicefdata_regions wbopendata_topics wbopendata_sources ///
     * normalize once; capture data signature D1
     yaml read using "`dir'/`f'.yaml", replace
     yaml write using "`A'", replace
-    gen s = key + "|" + strtrim(value) + "|" + parent
+    gen s = key + "|" + strtrim(value) + "|" + parent + "|" + type
     keep s
     sort s
     export delimited s using "`s1'", replace novarnames
@@ -54,7 +55,7 @@ foreach f in unicefdata_regions wbopendata_topics wbopendata_sources ///
     * re-read normalized form; capture D2; write B
     yaml read using "`A'", replace
     yaml write using "`B'", replace
-    gen s = key + "|" + strtrim(value) + "|" + parent
+    gen s = key + "|" + strtrim(value) + "|" + parent + "|" + type
     keep s
     sort s
     export delimited s using "`s2'", replace novarnames

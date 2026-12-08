@@ -6,8 +6,8 @@ This folder contains QA protocols and scripts for validating the `yaml` Stata mo
 
 | Metric | Value |
 |--------|-------|
-| **Total Tests** | 36 |
-| **Test Families** | ENV (3), EX (3), REG (18), FEAT (9), INT (3) |
+| **Total Tests** | 38 |
+| **Test Families** | ENV (3), EX (3), REG (20), FEAT (9), INT (3) |
 | **Runner** | `qa/run_tests.do` |
 | **Log file** | `qa/logs/run_tests.log` (gitignored) |
 | **History** | `qa/test_history.txt` |
@@ -91,6 +91,9 @@ silently.
 | REG-16 | Quote characters in values parse | BUG-14 |
 | REG-17 | Counterfactual: v2.0.0 fails, current passes | BUG-15 |
 | REG-18 | RR suite: 16 checks (RR-01…RR-16) from v2.0.0 validation | v2.0.0 |
+| REG-19 | `yaml write` quotes unsafe values and keys; value and type survive a round trip (canonical and bulk); `rawkeys` | v2.1.0 |
+| REG-20 | `yaml write` output parsed by an outside parser (PyYAML via Stata's Python); skipped, visibly, without it | v2.1.0 |
+| REG-21 | canonical parser reads lines with a backtick or a `"'` pair: comments, values, block scalar, continuation, list items; also `stream` and `locals` (#42) | v2.1.0 |
 
 REG-17 is the pattern worth copying. It materialises the *previous* build from
 git history, asserts the bug still reproduces against it, and only then asserts

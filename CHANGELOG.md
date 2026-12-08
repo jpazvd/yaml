@@ -2,6 +2,107 @@
 
 All notable changes to the yaml Stata package will be documented in this file.
 
+## [2.1.0] - 2026-12-04
+
+`yaml write` now quotes what plain YAML would misread, and the canonical
+parser reads files with backticks and quote characters. Minor version: one
+new option (`rawkeys`). Two fixes change what is read or written for inputs
+that were mishandled before; they are listed under Changed. The limits that
+remain are listed under Known limits.
+
+### Fixed
+
+- **The canonical parser reads lines with a backtick or a `"'` pair** (#42).
+  It used to trim, test and split each line with Stata expressions, which
+  expanded the line: one backtick anywhere in the file, comments included, or
+  one double quote followed by a single quote failed the whole read with
+  r(132). Lines are now handled in Mata and never expanded. This matters more
+  from this release: `yaml write` single-quotes a value that ends in a double
+  quote (`'Definition: "learning poverty"'`), which 2.0.1's canonical parser
+  could not read.
+
+- **`yaml write` quotes what plain YAML would misread** (#43). Every value and
+  key used to be written as it is, so a value such as
+  `Foundational skills: numeracy` or `[DRAFT] Hazard exposure` produced a
+  file no other YAML parser accepts. `yaml read` is lenient in the same
+  places (it splits a line at its first colon and does not read comments), so
+  the package's own round trip did not show it. A value or key is now
+  single-quoted, with any `'` doubled, when it contains `: ` or ` #`, starts
+  with an indicator character, has leading or trailing blanks, or is empty. A
+  value with line breaks is written as a `|-` block, or double-quoted with
+  escaped line breaks when a block cannot hold it exactly.
+- **Quoted strings keep their type on a round trip** (#45). A `'1.0'`,
+  `'007'` or `'yes'` is read as a string; it is now written back quoted.
+  Before, it was written unquoted and came back as a number or a boolean.
+- **A quoted empty string is an empty string** (#44). `key: ''` was read as a
+  parent and written back as `key:` (null). It is now a `string` row with an
+  empty value, written back as `''`.
+- **`''` inside single quotes is one quote**, in all three parsers:
+  `'it''s'` is read as `it's` (it was `it''s`).
+- A quoted `|`, `>-` or `[x]` is text, not a block indicator or a flow
+  collection.
+- The rows are written from Mata, so a value is never expanded as a Stata
+  macro: backticks, `$` and quote characters in a value are data.
+- `yaml write` checks the dataset before it opens the file, so a refused
+  write no longer leaves a header-only file behind.
+
+### Added
+
+- **`yaml read, rawkeys`** (#46): keys are kept as written, with no folding of
+  spaces, hyphens and dots to underscores, so codes used as keys
+  (`PV_CHLD_DPRV-S-L1-HS`, `SP.POP.TOTL`) can be written back unchanged. Not
+  allowed with `locals`, `scalars` or `cache()`.
+- A line that opens with a single-quoted key (`'a: b': value`) is split at
+  the colon after the closing quote, so a key may contain a colon. The key
+  keeps its quotes, as quoted keys always have.
+- QA (#47): REG-19 round-trips the hard cases (54 rows) through the canonical and bulk
+  parsers, comparing value and type. REG-20 reads the written file with an
+  outside parser (PyYAML through Stata's Python) and is skipped, visibly,
+  where that is not available. REG-21 reads a file with backticks and `"'`
+  pairs in comments, values, a block scalar, a continuation line and list
+  items with the canonical parser (also with `stream` and `locals`). REG-12
+  now compares `type` too. All three new tests fail on v2.0.1.
+
+### Changed
+
+- **Output bytes change only for values that were invalid or ambiguous
+  before.** Of the 29 YAML files in this repository, 21 are rewritten
+  byte-for-byte as by v2.0.1; the other 8 differ only where a quoted value
+  (`'1.0'`, `''`, `'[]'`, text with `: `) used to lose its quotes.
+- **Reading changes** for a file that has `''` inside single quotes, or a
+  quoted empty value: see Fixed.
+- A string row whose value is the bare block indicator `>-` or `|` (what a
+  block scalar leaves behind when read without `blockscalars`) is written
+  quoted, as the text it is.
+
+### Known limits
+
+- A string that is a date (`2026-12-04`) or `on`/`off` is written plain:
+  `yaml read` returns these as strings whether or not they were quoted, and
+  quoting them would change files that had them plain. Other parsers read
+  them as a date or a boolean. List items carry no scalar type, so a quoted
+  number in a list (`- '007'`) is written back unquoted. Both need the
+  `quoted` column proposed for the next schema version.
+- A value written double-quoted (line breaks that do not fit a block) is read
+  back with its backslash sequences literal: `yaml read` does not decode
+  them, so that a Windows path in double quotes is read as written.
+- A list item with line breaks is written as a `- |-` block, which no
+  parser of this package reads back: the list branches do not handle block
+  scalars, so the item comes back as `|-`, its lines are lost, and the next
+  item restarts at 1 (a repeated key). Values of
+  keys are not affected.
+- Some forms are still written plain that other YAML parsers type: YAML 1.2
+  `Null`/`NULL`, `.inf`, `.nan`, `0x1F`; YAML 1.1 `1_000`, `1:30`; `=` and
+  `<<`; and keys such as `yes:` or `1:`. Control characters and tabs inside a
+  value are written as they are. `yaml read` returns all of these as written.
+- Keys are still expanded by the canonical parser: a key that contains a
+  backtick, a double quote or a `$` is not supported, and may be altered
+  silently rather than refused.
+- The `fastread` parser still expands lines: a backtick or a `"'` pair
+  stops it with r(132). The default parser and `bulk` read them.
+- `stream` changes nothing any more: the canonical parser always tokenizes
+  lines in Mata. The option is kept so existing calls still run.
+
 ## [2.0.1] - 2026-08-06
 
 ### Fixed
