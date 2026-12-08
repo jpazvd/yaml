@@ -94,6 +94,7 @@ silently.
 | REG-19 | `yaml write` quotes unsafe values and keys; value and type survive a round trip (canonical and bulk); `rawkeys` | v2.1.0 |
 | REG-20 | `yaml write` output parsed by an outside parser (PyYAML via Stata's Python); skipped, visibly, without it | v2.1.0 |
 | REG-21 | canonical parser reads lines with a backtick or a `"'` pair: comments, values, block scalar, continuation, list items; also `stream` and `locals` (#42) | v2.1.0 |
+| REG-22 | fastread returns the canonical rows: both parsers compared row by row (no option, blockscalars, rawkeys) on fixtures with backticks and `"'` pairs, lists of mappings, odd shapes and a line over 32,768 characters, and on every YAML file in examples/data and qa/fixtures; fields() and listkeys() (#51) | v3.0.0 |
 
 REG-17 is the pattern worth copying. It materialises the *previous* build from
 git history, asserts the bug still reproduces against it, and only then asserts
@@ -139,16 +140,31 @@ Validates frame caching and query patterns used by wbopendata/unicefData:
 Cross-package integration with downstream consumers. These are skipped when the
 sibling repos are absent from the machine.
 
-**INT-02 and INT-03 are red by design** and are the only accepted failures: they
-check sibling packages that have not yet re-aligned to v2.0.x, and stay red
-until they do at the SSC release. Any *other* failure is a stop. Do not "fix"
-the suite by making these two green.
+Since 3.0.0 every test must pass. Up to 2.1.0, INT-02 and INT-03 were red by
+design: they read yaml from a fixed local path (a shared checkout, on
+whatever branch it was) and asked that consumers vendor yaml's version.
+They now test this checkout, and ask whether the packages that use yaml work
+with it:
+
+- **INT-02** reads wbopendata's indicator file the way wbopendata does
+  (`indicators blockscalars strl`). It runs wbopendata's own parser wrapper,
+  but only after wbopendata's version helpers accept this yaml, because its
+  check would otherwise install yaml from SSC. It also reads the file with
+  `fastread`, which must agree on the indicator count and on SP.POP.TOTL.
+- **INT-03** runs each consumer's own version helpers on this `yaml.ado`, and
+  checks the version against every floor the consumer sets. It also checks
+  that the package ships the internal helpers wbopendata requires, and that
+  no consumer calls `fastread` (its output changed in 3.0.0). Vendored copies
+  and the installed yaml are reported, not tested.
+
+Consumers are looked up next to this checkout (`../wbopendata`,
+`../unicefdata`).
 
 | Test ID | Description |
 |---------|-------------|
 | INT-01 | unicefdata yaml → cache integration |
-| INT-02 | wbopendata yaml → cache integration |
-| INT-03 | Cross-package yaml.ado version sync |
+| INT-02 | wbopendata reads its indicators with this yaml (and with fastread) |
+| INT-03 | Packages that use yaml accept this version |
 
 ## Directory Structure
 

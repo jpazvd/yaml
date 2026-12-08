@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 2.1.0  04Dec2026}{...}
+{* *! version 3.0.0  08Dec2026}{...}
 {vieweralsosee "yaml examples" "help yaml_examples"}{...}
 {vieweralsosee "yaml what's new" "help yaml_whatsnew"}{...}
 {vieweralsosee "" "--"}{...}
@@ -14,7 +14,7 @@
 {viewerjumpto "References" "yaml##references"}{...}
 {viewerjumpto "Author" "yaml##author"}{...}
 {hline}
-{cmd:help yaml}{right:{bf:version 2.1.0}}
+{cmd:help yaml}{right:{bf:version 3.0.0}}
 {hline}
 
 {title:Title}
@@ -94,9 +94,9 @@ Reads a YAML file and parses its contents into the current dataset (default) or 
 {synopt:{opt p:refix(string)}}prefix for macro/scalar names; default is "yaml_"{p_end}
 {synopt:{opt replace}}replace existing data in memory{p_end}
 {synopt:{opt v:erbose}}display parsing progress{p_end}
-{synopt:{opt fastread}}use fast-read parser (speed-first, limited YAML subset){p_end}
+{synopt:{opt fastread}}use the fast Mata parser: same output as the default parser, many times faster{p_end}
 {synopt:{opt fields(string)}}restrict extraction to specific field keys{p_end}
-{synopt:{opt listkeys(string)}}extract list blocks for specified fields (fastread only){p_end}
+{synopt:{opt listkeys(string)}}keep list items only under these lists (fastread only){p_end}
 {synopt:{opt blockscalars}}capture block scalars ({cmd:|}, {cmd:>}) in any parse mode (opt-in){p_end}
 {synopt:{opt targets(string)}}early-exit targets for canonical parse (exact keys){p_end}
 {synopt:{opt earlyexit}}stop parsing once all targets are found (canonical){p_end}
@@ -122,6 +122,14 @@ with {opt fastread}.
 {pstd}
 {opt cache()} accepts a frame name (e.g., {cmd:cache(mycache)}) or a named form
 {cmd:cache(frame=mycache)}. The stored frame is prefixed as {cmd:yaml_} if not already.
+A later read is served from the cache when the file (its checksum), the parser
+({opt fastread} or not) and the options that change the rows ({opt fields()},
+{opt listkeys()}, {opt blockscalars}, {opt strl}, {opt collapse},
+{opt colfields()}, {opt maxlevel()}) are the same; it returns the rows and
+{cmd:r(n_keys)} and {cmd:r(max_level)} of the read that filled the cache, with
+{cmd:r(cache_hit)} = 1. A read that sets {opt locals}, {opt scalars} or
+{opt targets()}, and a {opt bulk} read, always parse. Before 3.0.0 a cache hit
+returned no rows.
 
 {pstd}
 The following variables are created in canonical mode:
@@ -130,15 +138,27 @@ The following variables are created in canonical mode:
 {phang2}{cmd:value} - Value as string{p_end}
 {phang2}{cmd:level} - Nesting level (1 = root){p_end}
 {phang2}{cmd:parent} - Parent key name{p_end}
-{phang2}{cmd:type} - Value type (string, numeric, boolean, null, parent, list_map){p_end}
+{phang2}{cmd:type} - Value type (string, numeric, boolean, null, parent, list_item, list_map){p_end}
 
 {pstd}
-In {opt fastread} mode, the following variables are created:{p_end}
-{phang2}{cmd:key} - Top-level key (e.g., indicator code){p_end}
-{phang2}{cmd:field} - Field name under the key{p_end}
-{phang2}{cmd:value} - Field value{p_end}
-{phang2}{cmd:list} - 1 if list item, 0 otherwise{p_end}
-{phang2}{cmd:line} - Line number in the YAML file{p_end}
+{opt fastread} returns the same variables, keys and rows as the default
+parser (since 3.0.0; before, it had its own layout). {opt fields()} filters as
+in the default parser; {opt listkeys()} keeps list items (rows of type
+{cmd:list_item}) only under the named lists, given as the list's key or its
+last part ({cmd:topic_ids}). Items of a list of mappings ({cmd:list_map}) and
+their keys are not list items: {opt listkeys()} keeps them, and
+{opt fields()} filters them.
+
+{pstd}
+{bf:Upgrading fastread code from 2.x:} each key is {cmd:parent}, an
+underscore and the leaf name. The old {cmd:field} variable is
+
+{phang2}{cmd:. gen field = cond(parent == "", key, substr(key, strlen(parent) + 2, .))}{p_end}
+
+{pstd}
+and the old {cmd:key} (the nearest section) is now {cmd:parent}, flattened
+from the top ({cmd:indicators_CME_MRY0T4} where 2.x had {cmd:CME_MRY0T4}).
+See {help yaml_whatsnew##v300:what's new}.
 
 {pstd}
 {bf:Sequences of mappings:} list items that are themselves mappings
@@ -146,8 +166,9 @@ In {opt fastread} mode, the following variables are created:{p_end}
 by the canonical parser. Each item is stored as a structural row
 {it:list}_{it:N} of type {cmd:list_map}, with the item's keys as its
 children; {cmd:yaml write} re-emits these rows in dash form. The {opt bulk}
-and {opt fastread} parsers {bf:reject} such items with an explicit error
-instead of storing a corrupted representation.
+parser {bf:rejects} such items with an explicit error instead of storing a
+corrupted representation. The {opt fastread} parser reads them as the
+canonical parser does.
 
 {pstd}
 {bf:Quoting:} one rule applies in all parse modes (canonical, fast-read,
@@ -216,8 +237,9 @@ Writes Stata data from the current dataset (default) or a frame to a YAML file.
 {pstd}
 {bf:Required variables:} the dataset (or frame) being written must contain the
 canonical variables {cmd:key}, {cmd:value}, {cmd:level}, and {cmd:type};
-{cmd:parent} is used, when present, to reconstruct leaf key names. The
-fast-read and query-oriented layouts cannot be written back.
+{cmd:parent} is used, when present, to reconstruct leaf key names. Since 3.0.0
+{opt fastread} output is in that layout and can be written back; the
+query-oriented layouts cannot.
 
 {pstd}
 {bf:Literal fidelity:} boolean rows are emitted as {cmd:true}/{cmd:false}
@@ -1186,13 +1208,13 @@ do-files are output, not source.{p_end}
 
 {synoptset 20 tabbed}{...}
 {p2col 5 20 24 2: Scalars}{p_end}
-{synopt:{cmd:r(n_keys)}}number of keys parsed (canonical and fast-read modes){p_end}
-{synopt:{cmd:r(max_level)}}maximum nesting depth (canonical mode){p_end}
+{synopt:{cmd:r(n_keys)}}number of keys parsed, before {opt fields()} and {opt listkeys()} filter them (canonical and fast-read modes){p_end}
+{synopt:{cmd:r(max_level)}}maximum nesting depth (canonical and fast-read modes){p_end}
 {synopt:{cmd:r(cache_hit)}}1 if cache was used, 0 otherwise{p_end}
 
 {p2col 5 20 24 2: Macros}{p_end}
 {synopt:{cmd:r(filename)}}name of file read{p_end}
-{synopt:{cmd:r(frame)}}full name of frame created, including the {cmd:yaml_} prefix (if frame option used; canonical and cached reads){p_end}
+{synopt:{cmd:r(frame)}}full name of frame created, including the {cmd:yaml_} prefix (if frame option used; canonical and fast-read modes, and cached reads){p_end}
 {synopt:{cmd:r(yaml_mode)}}parsing mode: {cmd:canonical}, {cmd:fastread}, or {cmd:bulk}{p_end}
 {synopt:{cmd:r(yaml_*)}}values from YAML file (when {opt locals} specified){p_end}
 
@@ -1228,9 +1250,9 @@ The {opt frame()} option requires Stata 16.0 or later.
 {pstd}
 Since version 2.1.0 the canonical parser reads a line that contains a
 backtick, or a double quote immediately followed by a single quote; before,
-such a line stopped the whole read with r(132). The {opt fastread} parser
-still expands lines and stops with r(132) on such a line; use the default
-parser or {opt bulk}. Keys are still expanded: a key that contains a
+such a line stopped the whole read with r(132). Since 3.0.0 the
+{opt fastread} parser reads such lines too: it parses the whole file in Mata.
+In the canonical parser keys are still expanded: a key that contains a
 backtick, a double quote or a dollar sign is not supported, and may be
 altered silently rather than refused.
 
@@ -1239,10 +1261,11 @@ altered silently rather than refused.
 {opt blockscalars} in all parse modes (canonical, fast-read, and bulk).
 
 {pstd}
-{cmd:fastread} mode is optimized for shallow mappings and list blocks, and does not
-support anchors, aliases, or complex nested structures; like {opt bulk}, it
-rejects sequence-of-mappings items ({cmd:- key: value}) with an error. Use the
-canonical parser for the widest coverage of the supported subset.
+{cmd:fastread} is the canonical parser written in Mata. It reads the same
+subset and returns the same rows, with no line ever expanded as a Stata
+macro; it reads lines longer than 32,768 characters whole. It does not
+support {opt targets()}, {opt earlyexit}, {opt stream}, {opt index()},
+{opt locals}, {opt scalars} or {opt collapse}.
 
 {pstd}
 {bf:Performance options} ({opt bulk}, {opt collapse}, {opt strl}) enable high-performance

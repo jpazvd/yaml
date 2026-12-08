@@ -1,7 +1,8 @@
 {smcl}
-{* *! version 2.1.0  04Dec2026}{...}
+{* *! version 3.0.0  08Dec2026}{...}
 {vieweralsosee "yaml" "help yaml"}{...}
 {vieweralsosee "yaml examples" "help yaml_examples"}{...}
+{viewerjumpto "v3.0.0" "yaml_whatsnew##v300"}{...}
 {viewerjumpto "v2.1.0" "yaml_whatsnew##v210"}{...}
 {viewerjumpto "v2.0.1" "yaml_whatsnew##v201"}{...}
 {viewerjumpto "v2.0.0" "yaml_whatsnew##v200"}{...}
@@ -15,7 +16,7 @@
 {viewerjumpto "v1.4.0" "yaml_whatsnew##v140"}{...}
 {viewerjumpto "v1.3.1" "yaml_whatsnew##v131"}{...}
 {hline}
-{cmd:help yaml what's new}{right:{bf:version 2.1.0}}
+{cmd:help yaml what's new}{right:{bf:version 3.0.0}}
 {hline}
 
 {title:What's New in yaml}
@@ -24,6 +25,45 @@
 {it:Return to {help yaml:main help file}}
 {p_end}
 
+
+{marker v300}{...}
+{title:Version 3.0.0 (08Dec2026)}
+
+{pstd}
+{bf:fastread returns the default parser's output} {hline 2} the {opt fastread}
+parser is rewritten as the canonical parser in Mata. It returns the same
+variables ({cmd:key value level parent type}), the same keys and the same
+rows, with {cmd:r(n_keys)} and {cmd:r(max_level)}, and is many times faster.
+Up to 2.1.0 it had a layout of its own ({cmd:key field value list line}).
+{bf:Code that used fastread's old variables must change.} {opt fields()}
+now filters as in the default parser; {opt listkeys()} keeps list items only
+under the named lists. {opt rawkeys} is accepted.
+
+{pstd}
+{bf:Major version} {hline 2} only {opt fastread}'s output changes; the
+default parser, {cmd:yaml write} and the other subcommands are as in 2.1.0.
+Each key is {cmd:parent}, an underscore and the leaf name, so the old
+{cmd:field} variable is
+
+{phang2}{cmd:. gen field = cond(parent == "", key, substr(key, strlen(parent) + 2, .))}{p_end}
+
+{pstd}
+and the old {cmd:key} (the nearest section) is now {cmd:parent}, flattened
+from the top.
+
+{pstd}
+{bf:Backticks} {hline 2} as the default parser since 2.1.0, {opt fastread}
+reads a line with a backtick or a double quote followed by a single quote;
+before, it stopped with r(132). Lists of mappings, which it refused, are read
+as {cmd:list_map} rows. Lines longer than 32,768 characters are read whole.
+
+{pstd}
+{bf:cache()} {hline 2} a cache hit returned no rows (in every parser); it
+now returns the cached rows with the {cmd:r(n_keys)} and {cmd:r(max_level)}
+of the read that filled the cache. A read is served from the cache only when
+the options that change the rows match. {cmd:r(n_keys)} with {opt fastread}
+now counts keys before {opt fields()} and {opt listkeys()} filter them, as in
+the default parser.
 
 {marker v210}{...}
 {title:Version 2.1.0 (04Dec2026)}

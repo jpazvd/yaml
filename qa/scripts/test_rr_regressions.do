@@ -155,13 +155,17 @@ assert `saw_true' == 1
 assert `saw_false' == 1
 di as result "RR-10 boolean true/false on write                    OK"
 
-* --- RR-11: fastread returns r(n_keys); rejects map items
+* --- RR-11: fastread returns r(n_keys); reads map items as the canonical
+*     parser does (v3.0.0; before, it refused them with r(198))
 yaml read using "rr_fix1.yaml", fastread replace
 assert r(n_keys) == _N
 assert r(n_keys) > 0
-capture yaml read using "rr_fix2.yaml", fastread replace
-assert _rc == 198
-di as result "RR-11 fastread n_keys + map-item rejection           OK"
+yaml read using "rr_fix2.yaml", fastread replace
+qui count if key == "variables_male_values_1" & type == "list_map"
+assert r(N) == 1
+qui count if key == "variables_male_values_2" & type == "list_map"
+assert r(N) == 1
+di as result "RR-11 fastread n_keys + map items read               OK"
 
 * --- RR-12: bulk parser rejects map items explicitly
 capture yaml read using "rr_fix2.yaml", bulk replace

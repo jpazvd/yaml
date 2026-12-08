@@ -3,7 +3,7 @@
 [![Stata Version](https://img.shields.io/badge/Stata-14%2B-blue)](https://www.stata.com/)
 [![YAML 1.2](https://img.shields.io/badge/YAML-1.2-orange)](https://yaml.org/spec/1.2.2/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-2.1.0-brightgreen)](https://github.com/jpazvd/yaml/releases/tag/v2.1.0)
+[![Version](https://img.shields.io/badge/version-3.0.0-brightgreen)](https://github.com/jpazvd/yaml/releases/tag/v3.0.0)
 
 ## Description
 
@@ -11,7 +11,7 @@
 
 The command implements a **restricted block-style subset** of [YAML 1.2](https://yaml.org/spec/1.2.2/) (3rd Edition, 2021), the current authoritative YAML standard. This subset covers the most commonly used features for configuration files and metadata management. It is implemented in pure Stata with no external dependencies.
 
-**Latest:** [v2.1.0](https://github.com/jpazvd/yaml/releases/tag/v2.1.0) — `yaml write` now quotes what plain YAML would misread. Values and keys that plain YAML would misread (a colon followed by a space, a leading `[`, an empty string) are single-quoted, and a quoted `'1.0'` or `'yes'` keeps its type on a round trip. `yaml read` reads these back (its canonical parser now also reads lines with backticks and `"'` pairs), and gains `rawkeys` to keep keys as written. Values that were already safe are written exactly as before.
+**Latest:** [v3.0.0](https://github.com/jpazvd/yaml/releases/tag/v3.0.0) — the `fastread` parser is rewritten as the default parser in Mata. It returns the same variables, keys and rows as the default parser, many times faster, and reads lines with a backtick or a `"'` pair, lists of mappings and lines over 32,768 characters. **Major version:** this replaces fastread's old layout (`key field value list line`), so code written for those variables must change; the default parser and `yaml write` are unchanged. See [Fast-Read Output Schema](#fast-read-output-schema) and the [CHANGELOG](CHANGELOG.md).
 
 **Current feature set:** [v2.0.0](https://github.com/jpazvd/yaml/releases/tag/v2.0.0) added sequences of mappings (`list_map`), a unified quoting rule across all three parsers, boolean and null fidelity in `yaml write`, multi-level colon paths in `yaml get`, and `r(found)` from `yaml list`. See the [CHANGELOG](CHANGELOG.md) for earlier releases.
 
@@ -56,7 +56,7 @@ installs exactly that release and nothing later, which is what a replication
 package or a shared pipeline wants:
 
 ```stata
-net install yaml, from("https://raw.githubusercontent.com/jpazvd/yaml/v2.1.0/src/") replace
+net install yaml, from("https://raw.githubusercontent.com/jpazvd/yaml/v3.0.0/src/") replace
 ```
 
 Confirm what you ended up with:
@@ -225,9 +225,9 @@ yaml read using filename.yaml [, options]
 - `scalars` - Store numeric values as scalars
 - `prefix(string)` - Prefix for local/scalar names (default: `yaml_`)
 - `verbose` - Display parsing details
-- `fastread` - Speed-first parsing for large, regular YAML
+- `fastread` - The default parser in Mata: same output, many times faster (v3.0.0)
 - `fields(string)` - Restrict extraction to specific keys
-- `listkeys(string)` - Extract list blocks for specified keys (fastread only)
+- `listkeys(string)` - Keep list items only under these lists (fastread only)
 - `blockscalars` - Capture block scalars (all parse modes)
 - `targets(string)` - Early-exit targets for canonical parse (exact keys)
 - `earlyexit` - Stop parsing once all targets are found (canonical)
@@ -365,15 +365,16 @@ YAML data is stored in a flat dataset with hierarchical references:
 
 ### Fast-Read Output Schema
 
-In `fastread` mode, the output is row-wise and minimal:
+Since v3.0.0 `fastread` returns the same variables, keys and rows as the default parser (the table above), many times faster. Up to v2.1.0 it had a layout of its own (`key field value list line`). `fields()` filters as in the default parser; `listkeys()` keeps list items only under the named lists.
 
-| Column | Type | Description |
-|--------|------|-------------|
-| `key` | str244 | Top-level key (e.g., indicator code) |
-| `field` | str244 | Field name under the key |
-| `value` | str2000 | Field value |
-| `list` | byte | 1 if list item, 0 otherwise |
-| `line` | long | Line number in the YAML file |
+**Upgrading from 2.x.** Every key is `parent` plus `_` plus the leaf name, so the old `field` variable is:
+
+```stata
+yaml read using "config.yaml", fastread replace
+gen field = cond(parent == "", key, substr(key, strlen(parent) + 2, .))
+```
+
+The old `key` (the nearest section) is now `parent`, flattened from the top (`indicators_CME_MRY0T4` where 2.x had `CME_MRY0T4`).
 
 ### Key Naming Convention
 
@@ -565,7 +566,7 @@ Vectorized operations (gen, regexm, levelsof) process all rows at once rather th
 
 1. **YAML 1.2 subset**: Implements a restricted block-style subset of the [YAML 1.2 Specification](https://yaml.org/spec/1.2.2/) that covers the configuration files most commonly encountered in analytical workflows.
 
-2. **Block-style focus**: Flow-style (JSON-like) collections, anchors, aliases, and tags are not parsed; the constructs fast-read detects fail explicitly with an error, and the rest is stored as inspectable literal text.
+2. **Block-style focus**: Flow-style (JSON-like) collections, anchors, aliases, and tags are not parsed: they are stored as inspectable literal text. The `bulk` parser refuses lists of mappings with an explicit error.
 
 3. **Stata-Native**: Pure Stata implementation using `file read/write` - no external dependencies (Python, LibYAML, etc.).
 
@@ -582,11 +583,12 @@ yaml/
 ├── README.md              # This file
 ├── .gitignore
 ├── src/y/
-│   ├── yaml.ado           # Main command dispatcher (v2.1.0)
+│   ├── yaml.ado           # Main command dispatcher (v3.0.0)
 │   ├── yaml.sthlp         # Stata help file
 │   └── README.md          # Command documentation with production examples
 ├── src/_/
 │   ├── _yaml_mataread.ado # Mata bulk-load parser (v2.1.0)
+│   ├── _yaml_fastread.ado # Mata fast-read parser (v3.0.0)
 │   └── _yaml_collapse.ado # Wide-format collapse helper (v1.7.0)
 ├── qa/
 │   ├── run_tests.do       # QA runner (38 tests)

@@ -828,3 +828,47 @@ Result:    FAILED
 Failed:     INT-02 INT-03
 Log:       run_tests.log
 ======================================================================
+
+======================================================================
+Test Run:   8 Dec 2026
+Started:   09:35:45
+Ended:     09:37:48
+Duration:  2m 3s
+Branch:    (feature branch)
+Version:   2.2.0
+Stata:     17
+Tests:     40 run, 38 passed, 2 failed
+Skipped:   0
+Result:    FAILED
+Failed:     INT-02 INT-03
+Log:       run_tests.log
+======================================================================
+
+======================================================================
+Test Run:   8 Dec 2026
+Started:   11:41:49
+Ended:     11:43:28
+Duration:  1m 39s
+Branch:    (feature branch)
+Version:   2.2.0
+Stata:     17
+Tests:     40 run, 38 passed, 2 failed
+Skipped:   0
+Result:    FAILED
+Failed:     INT-02 INT-03
+Log:       run_tests.log
+======================================================================
+
+======================================================================
+Test Run:   8 Dec 2026
+Started:   13:03:26
+Ended:     13:04:09
+Duration:  0m 43s
+Branch:    (feature branch)
+Version:   3.0.0
+Stata:     17
+Tests:     40 run, 40 passed, 0 failed
+Skipped:   0
+Result:    ALL TESTS PASSED
+Log:       run_tests.log
+======================================================================
