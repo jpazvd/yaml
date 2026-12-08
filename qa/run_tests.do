@@ -55,6 +55,7 @@ foreach arg of local args {
 		di as text "  REG-19   yaml write quotes unsafe values; value and type round-trip"
 		di as text "  REG-20   yaml write output read by an outside parser (PyYAML)"
 		di as text "  REG-21   canonical parser reads backticks and quote pairs (#42)"
+		di as text "  REG-22   fastread returns the canonical rows (parity on every YAML file) (#51)"
 		di as text ""
 		di as text "  Feature Tests (v1.6.0):"
 		di as text "  FEAT-01  embedded double quotes via Mata st_sstore"
@@ -71,8 +72,8 @@ foreach arg of local args {
 		di as text ""
 		di as text "  Integration Tests:"
 		di as text "  INT-01   unicefdata yaml → cache → lookup pipeline"
-		di as text "  INT-02   wbopendata yaml → cache → lookup pipeline"
-		di as text "  INT-03   Cross-package yaml.ado version sync check"
+		di as text "  INT-02   wbopendata reads its indicators with this yaml"
+		di as text "  INT-03   Packages that use yaml accept this version"
 		exit
 	}
 	else {
@@ -618,6 +619,23 @@ if "`target_test'" == "" | "`target_test'" == "REG-21" {
 	}
 }
 
+* REG-22: fastread is the canonical parser in Mata (v3.0.0): both parsers
+* are compared row by row on fixtures and on every YAML file in the repo; a
+* backtick or a "' pair no longer fails fastread with r(132) (#51). Against
+* 2.1.0 it fails at the first comparison.
+if "`target_test'" == "" | "`target_test'" == "REG-22" {
+	test_start, id("REG-22") desc("fastread returns the canonical rows (parity on every YAML file) (#51)")
+	capture quietly do "`qadir'/scripts/test_fastread_v22.do"
+	local erc = _rc
+	qui do "`qadir'/_define_helpers.do"
+	if `erc' == 0 {
+		test_pass, id("REG-22")
+	}
+	else {
+		test_fail, id("REG-22") msg("test_fastread_v22.do failed (rc=`erc')")
+	}
+}
+
 *===============================================================================
 * FEATURE TESTS (v1.6.0)
 *===============================================================================
@@ -767,9 +785,9 @@ if "`target_test'" == "" | "`target_test'" == "INT-01" {
 	}
 }
 
-* INT-02: wbopendata integration (yaml → cache → lookup)
+* INT-02: wbopendata reads its indicator metadata with this yaml (3.0.0)
 if "`target_test'" == "" | "`target_test'" == "INT-02" {
-	test_start, id("INT-02") desc("wbopendata yaml → cache integration")
+	test_start, id("INT-02") desc("wbopendata reads its indicators with this yaml")
 	capture quietly do "`qadir'/scripts/test_wbopendata_integration.do"
 	local erc = _rc
 	qui do "`qadir'/_define_helpers.do"
@@ -781,9 +799,9 @@ if "`target_test'" == "" | "`target_test'" == "INT-02" {
 	}
 }
 
-* INT-03: Cross-package yaml.ado version sync check
+* INT-03: packages that use yaml accept this version (3.0.0)
 if "`target_test'" == "" | "`target_test'" == "INT-03" {
-	test_start, id("INT-03") desc("Cross-package yaml.ado version sync")
+	test_start, id("INT-03") desc("Packages that use yaml accept this version")
 	capture quietly do "`qadir'/scripts/test_cross_package_sync.do"
 	local erc = _rc
 	qui do "`qadir'/_define_helpers.do"

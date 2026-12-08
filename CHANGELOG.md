@@ -2,6 +2,57 @@
 
 All notable changes to the yaml Stata package will be documented in this file.
 
+## [3.0.0] - 2026-12-08
+
+The `fastread` parser is rewritten as the canonical parser in Mata. It
+returns the same variables, keys and rows as the default parser and is many
+times faster. Major version: fastread's output layout changes, so code
+written for its old variables must change (see Changed). The default
+parser, `yaml write` and the other subcommands are unchanged.
+
+To get the old `field` (the leaf name) from the new layout:
+
+```stata
+gen field = cond(parent == "", key, substr(key, strlen(parent) + 2, .))
+```
+
+### Changed
+
+- **`fastread` returns the default parser's output.** Up to 2.1.0 it had a
+  layout of its own (`key field value list line`, with `key` the nearest
+  section and `field` the leaf name). It now returns `key value level parent
+  type`, with the same flattened keys (`indicators_CME_MRY0T4_name`),
+  `list_item` and `list_map` rows, types and values as the default parser,
+  and `r(n_keys)` and `r(max_level)`. QA REG-22 compares the two parsers row
+  by row on every YAML file in the repo. Code that used fastread's old
+  variables must change.
+- **`fields()` with `fastread`** filters as in the default parser (keys that
+  end in `_field`). **`listkeys()`** keeps list items only under the named
+  lists, given as the list's key or its last part.
+- `fastread` accepts `rawkeys`.
+- **`r(n_keys)` with `fastread`** counts the keys parsed before `fields()`
+  and `listkeys()` filter them, as in the default parser. Up to 2.1.0 it
+  was the number of rows kept.
+- **`cache()`** serves a read only when the options that change the rows
+  (`fields()`, `listkeys()`, `blockscalars`, `strl`, `collapse`,
+  `colfields()`, `maxlevel()`) match the read that filled it. A read with
+  `locals`, `scalars` or `targets()`, and a `bulk` read, always parse.
+
+### Fixed
+
+- **`fastread` reads lines with a backtick or a `"'` pair** (#51). It handled
+  each line as a Stata macro, so such a line stopped the read with r(132).
+  Lines are now Mata strings and never expanded.
+- **`fastread` reads lists of mappings**, which it refused with r(198), as
+  `list_map` rows.
+- **Lines longer than 32,768 characters** are read whole by `fastread`
+  (Mata's `fget()` returns such a line in pieces).
+- **A `cache()` hit returned no rows**, in every parser: the read loaded the
+  cache, then emptied the frame or dataset to set up storage. A hit into
+  the dataset stopped with r(198). It now returns the cached rows, with the
+  `r(n_keys)` and `r(max_level)` of the read that filled the cache, and
+  refuses (r(4)) to overwrite data in memory without `replace`.
+
 ## [2.1.0] - 2026-12-04
 
 `yaml write` now quotes what plain YAML would misread, and the canonical

@@ -1,7 +1,13 @@
 *******************************************************************************
 * yaml_read
-*! v 2.1.0   04Dec2026               by Joao Pedro Azevedo (UNICEF)
+*! v 3.0.0   08Dec2026               by Joao Pedro Azevedo (UNICEF)
 * Read YAML file into Stata (dataset by default, or frame)
+* v3.0.0: fastread returns the canonical layout (key value level parent
+*         type) and the same rows: _yaml_fastread is a Mata port of the
+*         parser below. It accepts rawkeys and returns r(max_level).
+*         cache(): a hit returned no rows (the storage set-up emptied it);
+*         it now returns the cached rows and the r() of the read that
+*         filled the cache, and the cache key includes the row options.
 * v2.1.0: reads back what yaml write 2.1.0 writes. (1) Inside single quotes a
 *         doubled quote is one quote ('it''s' is it's); (2) a quoted empty
 *         value ('' or "") is a string, not a parent; (3) a line opening with
@@ -206,16 +212,32 @@ program define yaml_read, rclass
         local file_hash = r(checksum)
     }
 
-    * Cache hit? (Stata 16+)
+    * Cache hit? (Stata 16+) The cache holds one read: the same file
+    * (checksum), the same parser and the same options that change the rows.
+    * A read that sets locals, scalars or targets always parses, and so does
+    * bulk (its cache is written, not read). Until 3.0.0 the storage set-up
+    * below then emptied what a hit had loaded, and the options were not
+    * part of the cache key.
     local cache_hit = 0
     local skip_parse = 0
     local yaml_mode = cond("`fastread'" != "", "fastread", "canonical")
-    if ("`cache_frame'" != "") {
+    local cache_opts `"`fields'|`listkeys'|`blockscalars'|`strl'|`collapse'|`colfields'|`maxlevel'"'
+    local use_frame = ("`frame'" != "")
+    if ("`cache_frame'" != "" & "`locals'`scalars'`targets'`bulk'" == "") {
         capture frame `cache_frame': count
         if (_rc == 0 & r(N) > 0) {
             capture frame `cache_frame': local cache_hash : char _dta[yaml_checksum]
             capture frame `cache_frame': local cache_mode : char _dta[yaml_mode]
-            if ("`cache_hash'" == "`file_hash'" & "`cache_mode'" == "`yaml_mode'") {
+            capture frame `cache_frame': local cache_o : char _dta[yaml_opts]
+            if ("`cache_hash'" == "`file_hash'" & "`cache_mode'" == "`yaml_mode'" & `"`cache_o'"' == `"`cache_opts'"') {
+                if (!`use_frame' & "`replace'" == "" & _N > 0) {
+                    di as err "Data in memory would be lost. Use 'replace' option."
+                    exit 4
+                }
+                frame `cache_frame' {
+                    local cache_nk : char _dta[yaml_n_keys]
+                    local cache_ml : char _dta[yaml_max_level]
+                }
                 if ("`frame'" != "") {
                     if ("`frame'" != "`cache_frame'") {
                         capture frame drop `frame'
@@ -225,7 +247,9 @@ program define yaml_read, rclass
                 }
                 else {
                     tempfile cache_tmp
-                    frame `cache_frame' { quietly save `cache_tmp', replace }
+                    frame `cache_frame' {
+                        quietly save `cache_tmp', replace
+                    }
                     quietly use `cache_tmp', clear
                 }
                 local cache_hit = 1
@@ -251,27 +275,21 @@ program define yaml_read, rclass
     * Determine value storage type
     local val_type = cond("`strl'" != "", "strL", "str2000")
 
-    * Prepare storage location
-    if ("`frame'" != "") {
+    * Prepare storage location (not on a cache hit: the data is loaded)
+    if (`skip_parse' == 1) {
+        * nothing to set up
+    }
+    else if ("`frame'" != "") {
         * Load into frame (explicit request)
         capture frame drop `frame'
         frame create `frame'
         frame `frame' {
             quietly {
-                if ("`fastread'" != "") {
-                    gen str244 key = ""
-                    gen str244 field = ""
-                    gen `val_type' value = ""
-                    gen byte list = .
-                    gen long line = .
-                }
-                else {
-                    gen str244 key = ""
-                    gen `val_type' value = ""
-                    gen int level = .
-                    gen str244 parent = ""
-                    gen str32 type = ""
-                }
+                gen str244 key = ""
+                gen `val_type' value = ""
+                gen int level = .
+                gen str244 parent = ""
+                gen str32 type = ""
             }
             * Set characteristic to track YAML source
             char _dta[yaml_source] "`using'"
@@ -288,20 +306,11 @@ program define yaml_read, rclass
         }
         clear
         quietly {
-            if ("`fastread'" != "") {
-                gen str244 key = ""
-                gen str244 field = ""
-                gen `val_type' value = ""
-                gen byte list = .
-                gen long line = .
-            }
-            else {
-                gen str244 key = ""
-                gen `val_type' value = ""
-                gen int level = .
-                gen str244 parent = ""
-                gen str32 type = ""
-            }
+            gen str244 key = ""
+            gen `val_type' value = ""
+            gen int level = .
+            gen str244 parent = ""
+            gen str32 type = ""
         }
         * Set characteristic to track YAML source
         char _dta[yaml_source] "`using'"
@@ -372,15 +381,36 @@ program define yaml_read, rclass
         exit 0
     }
 
-    * Fast-read path (opt-in)
+    * Fast-read path (opt-in): the canonical parser, in Mata. It returns the
+    * same layout and rows (fields() as below; listkeys() keeps list items
+    * only under the named lists).
     if ("`fastread'" != "" & `skip_parse' == 0) {
         if (`use_frame' == 1) {
             frame `frame' {
-                _yaml_fastread using "`using'", fields("`fields'") listkeys("`listkeys'") `blockscalars'
+                _yaml_fastread using "`using'", fields("`fields'") listkeys("`listkeys'") `blockscalars' `rawkeys'
+                local n_keys = r(n_keys)
+                local max_level = r(max_level)
+                qui drop if key == ""
+                qui compress
+                label variable key "YAML key name"
+                label variable value "YAML value"
+                label variable level "Nesting level (1=root)"
+                label variable parent "Parent key"
+                label variable type "Value type"
             }
+            return local frame "`frame'"
         }
         else {
-            _yaml_fastread using "`using'", fields("`fields'") listkeys("`listkeys'") `blockscalars'
+            _yaml_fastread using "`using'", fields("`fields'") listkeys("`listkeys'") `blockscalars' `rawkeys'
+            local n_keys = r(n_keys)
+            local max_level = r(max_level)
+            qui drop if key == ""
+            qui compress
+            label variable key "YAML key name"
+            label variable value "YAML value"
+            label variable level "Nesting level (1=root)"
+            label variable parent "Parent key"
+            label variable type "Value type"
         }
 
         * Cache fastread results if requested
@@ -399,35 +429,29 @@ program define yaml_read, rclass
                 char _dta[yaml_source] "`using'"
                 char _dta[yaml_checksum] "`file_hash'"
                 char _dta[yaml_mode] "fastread"
+                char _dta[yaml_opts] `"`cache_opts'"'
+                char _dta[yaml_n_keys] "`n_keys'"
+                char _dta[yaml_max_level] "`max_level'"
             }
         }
 
-        * Row count of the fast-read table (one row per key/field pair)
-        if (`use_frame' == 1) {
-            frame `frame': local _fr_n = _N
-        }
-        else {
-            local _fr_n = _N
-        }
         return local filename "`using'"
         return local yaml_mode "fastread"
         return scalar cache_hit = 0
-        return scalar n_keys = `_fr_n'
+        return scalar n_keys = `n_keys'
+        return scalar max_level = `max_level'
         exit 0
     }
 
-    * Fast-read cache hit (skip parse)
+    * Fast-read cache hit (skip parse): the rows and the counts of the read
+    * that filled the cache
     if ("`fastread'" != "" & `skip_parse' == 1) {
-        if (`use_frame' == 1) {
-            frame `frame': local _fr_n = _N
-        }
-        else {
-            local _fr_n = _N
-        }
+        if (`use_frame' == 1) return local frame "`frame'"
         return local filename "`using'"
         return local yaml_mode "fastread"
         return scalar cache_hit = 1
-        return scalar n_keys = `_fr_n'
+        return scalar n_keys = `cache_nk'
+        return scalar max_level = `cache_ml'
         exit 0
     }
 
@@ -931,32 +955,15 @@ program define yaml_read, rclass
         file close `fh'
     }
 
-    * If cache hit, derive counts from loaded data
+    * If cache hit: the counts of the read that filled the cache. Its rows
+    * are already filtered, cleaned and collapsed.
     if (`skip_parse' == 1) {
-        if (`use_frame' == 1) {
-            frame `frame' {
-                count
-                local n_keys = r(N)
-                capture confirm variable level
-                if (_rc == 0) {
-                    qui summarize level, meanonly
-                    local max_level = r(max)
-                }
-            }
-        }
-        else {
-            count
-            local n_keys = r(N)
-            capture confirm variable level
-            if (_rc == 0) {
-                qui summarize level, meanonly
-                local max_level = r(max)
-            }
-        }
+        local n_keys = `cache_nk'
+        local max_level = `cache_ml'
     }
 
     * Apply fields() filter (canonical parse)
-    if ("`fields'" != "") {
+    if ("`fields'" != "" & `skip_parse' == 0) {
         local fields_list = lower("`fields'")
         local fields_list = subinstr("`fields_list'", ";", " ", .)
         if (`use_frame' == 1) {
@@ -981,19 +988,21 @@ program define yaml_read, rclass
     
     * Clean up frame or dataset
     if (`use_frame' == 1) {
-        frame `frame' {
-            qui drop if key == ""
-            qui compress
+        if (`skip_parse' == 0) {
+            frame `frame' {
+                qui drop if key == ""
+                qui compress
 
-            * Add variable labels
-            label variable key "YAML key name"
-            label variable value "YAML value"
-            label variable level "Nesting level (1=root)"
-            label variable parent "Parent key"
-            label variable type "Value type"
+                * Add variable labels
+                label variable key "YAML key name"
+                label variable value "YAML value"
+                label variable level "Nesting level (1=root)"
+                label variable parent "Parent key"
+                label variable type "Value type"
 
-            if ("`collapse'" != "") {
-                _yaml_collapse, fields(`colfields') maxlevel(`maxlevel')
+                if ("`collapse'" != "") {
+                    _yaml_collapse, fields(`colfields') maxlevel(`maxlevel')
+                }
             }
         }
 
@@ -1006,7 +1015,7 @@ program define yaml_read, rclass
 
         return local frame "`frame'"
     }
-    else {
+    else if (`skip_parse' == 0) {
         * Clean up current dataset (default)
         qui drop if key == ""
         qui compress
@@ -1081,6 +1090,9 @@ program define yaml_read, rclass
             char _dta[yaml_source] "`using'"
             char _dta[yaml_checksum] "`file_hash'"
             char _dta[yaml_mode] "canonical"
+            char _dta[yaml_opts] `"`cache_opts'"'
+            char _dta[yaml_n_keys] "`n_keys'"
+            char _dta[yaml_max_level] "`max_level'"
         }
     }
 

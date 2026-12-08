@@ -41,7 +41,7 @@ foreach mode in "" "fastread" {
         local pass = 0
         continue
     }
-    if ("`mode'" != "") continue   // content checks on the canonical layout only
+    * since 3.0.0 fastread returns the canonical layout: same checks
 
     * quotes stripped, content byte-intact
     qui count if key == "indicators_A_description" & ///

@@ -74,9 +74,10 @@ if (r(N) < 4) {
 }
 
 * Check fastread value with embedded quotes
-qui count if key == "SP_POP_TOTL" & field == "source_org"
+* since 3.0.0 fastread returns the canonical layout and keys
+qui count if key == "indicators_SP_POP_TOTL_source_org"
 if (r(N) != 1) {
-    di as error "FEAT-01 FAIL: fastread key 'SP_POP_TOTL' field 'source_org' not found"
+    di as error "FEAT-01 FAIL: fastread key 'indicators_SP_POP_TOTL_source_org' not found"
     local all_pass = 0
 }
 
