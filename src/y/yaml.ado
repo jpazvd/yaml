@@ -1,7 +1,10 @@
 *******************************************************************************
 * yaml
-*! v 2.0.1   06Aug2026               by Joao Pedro Azevedo (UNICEF)
+*! v 2.1.0   04Dec2026               by Joao Pedro Azevedo (UNICEF)
 * Read and write YAML files in Stata
+* v2.1.0: yaml write quotes values and keys that plain YAML would misread;
+*         yaml read undoes it ('' in single quotes, quoted empty strings,
+*         quoted keys) and gains rawkeys
 * v1.9.2: Fix list-item quote stripping, sibling parent_stack contamination
 * v1.9.0: INDICATORS preset for wbopendata/unicefdata parsing
 * v1.8.0: collapse colfields() and maxlevel() options for selective columns

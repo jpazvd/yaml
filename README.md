@@ -3,7 +3,7 @@
 [![Stata Version](https://img.shields.io/badge/Stata-14%2B-blue)](https://www.stata.com/)
 [![YAML 1.2](https://img.shields.io/badge/YAML-1.2-orange)](https://yaml.org/spec/1.2.2/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-2.0.1-brightgreen)](https://github.com/jpazvd/yaml/releases/tag/v2.0.1)
+[![Version](https://img.shields.io/badge/version-2.1.0-brightgreen)](https://github.com/jpazvd/yaml/releases/tag/v2.1.0)
 
 ## Description
 
@@ -11,7 +11,7 @@
 
 The command implements a **restricted block-style subset** of [YAML 1.2](https://yaml.org/spec/1.2.2/) (3rd Edition, 2021), the current authoritative YAML standard. This subset covers the most commonly used features for configuration files and metadata management. It is implemented in pure Stata with no external dependencies.
 
-**Latest:** [v2.0.1](https://github.com/jpazvd/yaml/releases/tag/v2.0.1) — a patch on v2.0.0. `yaml write, scalars()` accepts string scalars whose values contain a double quote; previously it stopped with an error partway through and left a truncated file.
+**Latest:** [v2.1.0](https://github.com/jpazvd/yaml/releases/tag/v2.1.0) — `yaml write` now quotes what plain YAML would misread. Values and keys that plain YAML would misread (a colon followed by a space, a leading `[`, an empty string) are single-quoted, and a quoted `'1.0'` or `'yes'` keeps its type on a round trip. `yaml read` reads these back (its canonical parser now also reads lines with backticks and `"'` pairs), and gains `rawkeys` to keep keys as written. Values that were already safe are written exactly as before.
 
 **Current feature set:** [v2.0.0](https://github.com/jpazvd/yaml/releases/tag/v2.0.0) added sequences of mappings (`list_map`), a unified quoting rule across all three parsers, boolean and null fidelity in `yaml write`, multi-level colon paths in `yaml get`, and `r(found)` from `yaml list`. See the [CHANGELOG](CHANGELOG.md) for earlier releases.
 
@@ -56,7 +56,7 @@ installs exactly that release and nothing later, which is what a replication
 package or a shared pipeline wants:
 
 ```stata
-net install yaml, from("https://raw.githubusercontent.com/jpazvd/yaml/v2.0.1/src/") replace
+net install yaml, from("https://raw.githubusercontent.com/jpazvd/yaml/v2.1.0/src/") replace
 ```
 
 Confirm what you ended up with:
@@ -228,16 +228,17 @@ yaml read using filename.yaml [, options]
 - `fastread` - Speed-first parsing for large, regular YAML
 - `fields(string)` - Restrict extraction to specific keys
 - `listkeys(string)` - Extract list blocks for specified keys (fastread only)
-- `blockscalars` - Capture block scalars in fast-read mode
+- `blockscalars` - Capture block scalars (all parse modes)
 - `targets(string)` - Early-exit targets for canonical parse (exact keys)
 - `earlyexit` - Stop parsing once all targets are found (canonical)
-- `stream` - Use streaming tokenization for canonical parse
+- `stream` - Accepted for compatibility; since v2.1.0 it changes nothing (lines are always tokenized in Mata)
 - `index(string)` - Materialize an index frame for repeated queries (Stata 16+)
 - `cache(string)` - Cache parsed results in a frame (Stata 16+)
 - `bulk` - Use Mata bulk-load parser for high-performance parsing (v1.7.0)
 - `collapse` - Produce wide-format output with `_yaml_collapse` (v1.7.0)
 - `colfields(string)` - Filter collapsed output to specific field names (semicolon-separated)
 - `maxlevel(#)` - Limit collapsed columns by nesting depth
+- `rawkeys` - Keep keys as written, without folding spaces, hyphens and dots to underscores (v2.1.0)
 - `indicators` - Preset for wbopendata/unicefdata indicator metadata (implies bulk collapse)
 - `strl` - Use strL storage for values exceeding 2045 characters
 
@@ -581,16 +582,16 @@ yaml/
 ├── README.md              # This file
 ├── .gitignore
 ├── src/y/
-│   ├── yaml.ado           # Main command dispatcher (v2.0.1)
+│   ├── yaml.ado           # Main command dispatcher (v2.1.0)
 │   ├── yaml.sthlp         # Stata help file
 │   └── README.md          # Command documentation with production examples
 ├── src/_/
-│   ├── _yaml_mataread.ado # Mata bulk-load parser (v1.7.0)
+│   ├── _yaml_mataread.ado # Mata bulk-load parser (v2.1.0)
 │   └── _yaml_collapse.ado # Wide-format collapse helper (v1.7.0)
 ├── qa/
-│   ├── run_tests.do       # QA runner (36 tests)
+│   ├── run_tests.do       # QA runner (38 tests)
 │   ├── README.md          # QA framework documentation
-│   ├── scripts/           # Test scripts (22 files)
+│   ├── scripts/           # Test scripts (34 files)
 │   └── fixtures/          # Test fixtures
 ├── examples/              # Examples and test files
 │   ├── README.md

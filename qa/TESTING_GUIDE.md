@@ -13,7 +13,7 @@ cd <repo-root>
 
 ## What It Runs
 
-The suite is 36 tests across five families. The tables below map the main
+The suite is 38 tests across five families. The tables below map the main
 ones to the scripts that implement them, as an orientation aid — they are
 **not a complete roster**, and REG-09 onward are deliberately not repeated
 here.

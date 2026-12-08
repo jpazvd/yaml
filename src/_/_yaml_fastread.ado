@@ -1,7 +1,9 @@
 *******************************************************************************
 * _yaml_fastread
-*! v 2.0.0   26Jul2026               by Joao Pedro Azevedo (UNICEF)
+*! v 2.1.0   04Dec2026               by Joao Pedro Azevedo (UNICEF)
 * Fast-read parser (opt-in): shallow mappings + list blocks
+* v2.1.0: '' inside single quotes is one quote; a line opening with a
+*   single-quoted key ('a: b': v) is split after the closing quote.
 *
 * Data model (differs from canonical parser):
 *   key   (str)  - Top-level section header (first-level mapping key)
@@ -127,10 +129,21 @@ program define _yaml_fastread
         }
 
         * Key or field line
-        local colon_pos = strpos(`"`trimmed'"', ":")
+        * A line opening with a single-quoted key ('a: b': v) is split in
+        * Mata at the colon after the closing quote (v2.1.0).
+        mata: _yaml_qkey("trimmed")
+        if (!`_kq') {
+            local colon_pos = strpos(`"`trimmed'"', ":")
+        }
         if (`colon_pos' > 0) {
-            local left = strtrim(substr(`"`trimmed'"', 1, `colon_pos' - 1))
-            local right = strtrim(substr(`"`trimmed'"', `colon_pos' + 1, .))
+            if (`_kq') {
+                local left : copy local key
+                local right : copy local value
+            }
+            else {
+                local left = strtrim(substr(`"`trimmed'"', 1, `colon_pos' - 1))
+                local right = strtrim(substr(`"`trimmed'"', `colon_pos' + 1, .))
+            }
 
             local _rlen : length local right
             if (`_rlen' == 0) {
@@ -250,6 +263,8 @@ version 14.0
 capture mata: mata drop _yaml_q()
 capture mata: mata drop _yaml_seq()
 capture mata: mata drop _yaml_cat()
+capture mata: mata drop _yaml_qend()
+capture mata: mata drop _yaml_qkey()
 
 mata:
 
@@ -271,14 +286,18 @@ void _yaml_q(string scalar macname, string scalar pfx, real scalar dostrip)
     q = (n >= 2 & f == substr(v, n, 1) & (f == char(34) | f == char(39)))
     if (q & dostrip) {
         v = substr(v, 2, n - 2)
+        // inside single quotes a doubled quote is one quote (v2.1.0). A
+        // double-quoted value is left as written: backslashes are data.
+        if (f == char(39)) v = subinstr(v, char(39) + char(39), char(39))
         st_local(macname, v)
         n = strlen(v)
         f = substr(v, 1, 1)
     }
     st_local(pfx + "q",    strofreal(q & dostrip))
     st_local(pfx + "n",    strofreal(n))
-    st_local(pfx + "blk",  strofreal(v == "|" | v == "|-" | v == ">" | v == ">-"))
-    st_local(pfx + "flow", strofreal(f == "{" | f == "["))
+    // a quoted "|" or "[x]" is text, not a block indicator or a flow start
+    st_local(pfx + "blk",  strofreal(!(q & dostrip) & (v == "|" | v == "|-" | v == ">" | v == ">-")))
+    st_local(pfx + "flow", strofreal(!(q & dostrip) & (f == "{" | f == "[")))
     st_local(pfx + "bool", strofreal(2*(v=="false"|v=="False"|v=="FALSE"|v=="no"|v=="No"|v=="NO") + (v=="true"|v=="True"|v=="TRUE"|v=="yes"|v=="Yes"|v=="YES")))
     st_local(pfx + "null", strofreal(v == "null" | v == "~"))
 }
@@ -286,17 +305,70 @@ void _yaml_q(string scalar macname, string scalar pfx, real scalar dostrip)
 // sets _isseq: item is an (unquoted) mapping, outside the one-scalar model
 void _yaml_seq(string scalar macname)
 {
-    string scalar v, f
+    string scalar v, f, rest
+    real scalar e
 
     v = st_local(macname)
     f = substr(v, 1, 1)
-    st_local("_isseq", strofreal(f != char(34) & f != char(39) & regexm(v, "^[^:#]+:([ ]|$)")))
+    if (f == char(39)) {
+        // a single-quoted first key ('a: b': 1) opens a mapping item too
+        e = _yaml_qend(v)
+        rest = (e ? substr(v, e + 1, .) : "")
+        st_local("_isseq", strofreal(e > 0 & regexm(rest, "^[ ]*:([ ]|$)")))
+        return
+    }
+    st_local("_isseq", strofreal(f != char(34) & regexm(v, "^[^:#]+:([ ]|$)")))
 }
 
 // a := a + " " + b   (plain-scalar continuation join)
 void _yaml_cat(string scalar a, string scalar b)
 {
     st_local(a, st_local(a) + " " + st_local(b))
+}
+
+// position of the quote that closes the single-quoted scalar opening v
+// (a doubled quote inside it is data); 0 if it never closes
+real scalar _yaml_qend(string scalar v)
+{
+    real scalar i, n
+
+    n = strlen(v)
+    i = 2
+    while (i <= n) {
+        if (substr(v, i, 1) == char(39)) {
+            if (substr(v, i + 1, 1) == char(39)) {
+                i = i + 2
+                continue
+            }
+            return(i)
+        }
+        i++
+    }
+    return(0)
+}
+
+// A line that opens with a single-quoted key, as yaml write emits for a key
+// that is not a plain scalar ('a: b': value), must be split at the colon
+// AFTER the closing quote, not at the first colon. Sets _kq (1 if the line
+// is such a pair) and, when it is, colon_pos, key and value. The key keeps
+// its quotes, as every quoted key always has in this package.
+void _yaml_qkey(string scalar macname)
+{
+    string scalar t, rest
+    real scalar e, c
+
+    t = st_local(macname)
+    st_local("_kq", "0")
+    if (substr(t, 1, 1) != char(39)) return
+    e = _yaml_qend(t)
+    if (!e) return
+    rest = substr(t, e + 1, .)
+    c = strpos(rest, ":")
+    if (!c | strtrim(substr(rest, 1, c - 1)) != "") return
+    st_local("_kq", "1")
+    st_local("colon_pos", strofreal(e + c))
+    st_local("key", substr(t, 1, e))
+    st_local("value", strtrim(substr(rest, c + 1, .)))
 }
 
 end

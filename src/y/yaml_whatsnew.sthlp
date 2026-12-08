@@ -1,7 +1,8 @@
 {smcl}
-{* *! version 2.0.1  06Aug2026}{...}
+{* *! version 2.1.0  04Dec2026}{...}
 {vieweralsosee "yaml" "help yaml"}{...}
 {vieweralsosee "yaml examples" "help yaml_examples"}{...}
+{viewerjumpto "v2.1.0" "yaml_whatsnew##v210"}{...}
 {viewerjumpto "v2.0.1" "yaml_whatsnew##v201"}{...}
 {viewerjumpto "v2.0.0" "yaml_whatsnew##v200"}{...}
 {viewerjumpto "v1.9.2" "yaml_whatsnew##v192"}{...}
@@ -14,7 +15,7 @@
 {viewerjumpto "v1.4.0" "yaml_whatsnew##v140"}{...}
 {viewerjumpto "v1.3.1" "yaml_whatsnew##v131"}{...}
 {hline}
-{cmd:help yaml what's new}{right:{bf:version 2.0.1}}
+{cmd:help yaml what's new}{right:{bf:version 2.1.0}}
 {hline}
 
 {title:What's New in yaml}
@@ -23,6 +24,50 @@
 {it:Return to {help yaml:main help file}}
 {p_end}
 
+
+{marker v210}{...}
+{title:Version 2.1.0 (04Dec2026)}
+
+{pstd}
+{bf:yaml write quotes what plain YAML would misread} {hline 2} until now
+{cmd:yaml write} wrote each value and key as it is. A value such as
+{cmd:Foundational skills: numeracy} or {cmd:[DRAFT] Hazard exposure} gave a
+file that no other YAML parser accepts. {cmd:yaml read} is lenient in the
+same places, so the package's own round trip did not show it. Values and
+keys that are not safe as plain scalars are now single-quoted, with any
+{cmd:'} doubled; a value with line breaks is written as a block scalar.
+Values that were already safe are written byte-for-byte as before.
+
+{pstd}
+{bf:Types survive a round trip} {hline 2} a quoted {cmd:'1.0'}, {cmd:'007'}
+or {cmd:'yes'} is read as a string, and is now written back quoted. Before,
+it was written unquoted and came back as a number or a boolean. A quoted
+empty string ({cmd:''}) is read as an empty string and written back as
+{cmd:''}; before, it became a parent and was written as null.
+
+{pstd}
+{bf:Reading what is written} {hline 2} inside single quotes a doubled quote
+is now one quote ({cmd:'it''s'} is {cmd:it's}) in all three parsers. A line
+that opens with a single-quoted key is split after the closing quote, so a
+key may contain a colon. {bf:This changes what is read} from a file that has
+{cmd:''} inside single quotes, or a quoted empty value.
+
+{pstd}
+{bf:Backticks and quote pairs} {hline 2} the canonical parser now reads a
+line that contains a backtick (comments included), or a double quote
+followed by a single quote. Before, one such line stopped the whole read
+with r(132). Lines are handled in Mata and never expanded as macros.
+
+{pstd}
+{bf:rawkeys} {hline 2} new option of {cmd:yaml read}: keys are kept as
+written, with no folding of spaces, hyphens and dots to underscores, so
+codes used as keys ({cmd:PV_CHLD_DPRV-S-L1-HS}, {cmd:SP.POP.TOTL}) can be
+written back unchanged.
+
+{pstd}
+{bf:Testing} {hline 2} the written file is now also read by an outside
+parser (PyYAML, through Stata's Python) in the QA suite, and the catalog
+round-trip test compares types as well as values.
 
 {marker v201}{...}
 {title:Version 2.0.1 (06Aug2026)}

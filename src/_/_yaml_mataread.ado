@@ -1,6 +1,10 @@
 *******************************************************************************
 *! _yaml_mataread
-*! v 2.0.0   26Jul2026               by Joao Pedro Azevedo (UNICEF)
+*! v 2.1.0   04Dec2026               by Joao Pedro Azevedo (UNICEF)
+*! v2.1.0: parity with the canonical parser for what yaml write 2.1.0 emits:
+*!   '' inside single quotes is one quote; a quoted empty value is a string;
+*!   a single-quoted key is split after its closing quote; rawkeys keeps
+*!   spaces in keys.
 *! v1.7.1: Fix parent_stack contamination: sibling keys at same indent restore parent
 *! Mata-accelerated YAML parser (bulk mode)
 *! Translates the canonical parser logic from yaml_read.ado into Mata
@@ -11,9 +15,33 @@
 mata:
 mata set matastrict off
 
-void _yaml_mata_parse(string scalar filepath,
-                      real scalar do_blockscalars)
+// position of the quote closing the single-quoted scalar that opens v
+// (a doubled quote inside it is data); 0 if it never closes
+real scalar _yaml_m_qend(string scalar v)
 {
+    real scalar i, n
+
+    n = strlen(v)
+    i = 2
+    while (i <= n) {
+        if (substr(v, i, 1) == char(39)) {
+            if (substr(v, i + 1, 1) == char(39)) {
+                i = i + 2
+                continue
+            }
+            return(i)
+        }
+        i++
+    }
+    return(0)
+}
+
+void _yaml_mata_parse(string scalar filepath,
+                      real scalar do_blockscalars,
+                      real scalar rawkeys)
+{
+    real scalar qe, qc
+    string scalar qrest
     real scalar fh, n, capacity
     real scalar indent, current_indent, n_levels, level, max_depth
     real scalar list_index, has_pending, colon_pos, was_quoted
@@ -159,6 +187,8 @@ void _yaml_mata_parse(string scalar filepath,
                 lc = substr(value, strlen(value), 1)
                 if ((fc == `"""' & lc == `"""') | (fc == "'" & lc == "'")) {
                     value = substr(value, 2, strlen(value) - 2)
+                    /* '' inside single quotes is one quote (v2.1.0) */
+                    if (fc == "'") value = subinstr(value, "''", "'")
                 }
             }
 
@@ -183,6 +213,24 @@ void _yaml_mata_parse(string scalar filepath,
             list_index = 0
             colon_pos = strpos(trimmed, ":")
 
+            /* A line opening with a single-quoted key ('a: b': v) is split
+               at the colon after the closing quote; the key keeps its
+               quotes, as quoted keys always have (v2.1.0). */
+            qe = 0
+            if (substr(trimmed, 1, 1) == "'") {
+                qe = _yaml_m_qend(trimmed)
+                if (qe) {
+                    qrest = substr(trimmed, qe + 1, .)
+                    qc = strpos(qrest, ":")
+                    if (qc & strtrim(substr(qrest, 1, qc - 1)) == "") {
+                        colon_pos = qe + qc
+                    }
+                    else {
+                        qe = 0
+                    }
+                }
+            }
+
             if (colon_pos > 0) {
                 key   = strtrim(substr(trimmed, 1, colon_pos - 1))
                 value = strtrim(substr(trimmed, colon_pos + 1, .))
@@ -195,12 +243,14 @@ void _yaml_mata_parse(string scalar filepath,
                     lc = substr(value, strlen(value), 1)
                     if ((fc == `"""' & lc == `"""') | (fc == "'" & lc == "'")) {
                         value = substr(value, 2, strlen(value) - 2)
+                        if (fc == "'") value = subinstr(value, "''", "'")
                         was_quoted = 1
                     }
                 }
 
                 /* --- Block scalar handling (mirrors lines 494-527) --- */
-                if (do_blockscalars & (value == "|" | value == "|-" |
+                if (do_blockscalars & !was_quoted &
+                                      (value == "|" | value == "|-" |
                                        value == ">" | value == ">-")) {
                     block_style  = value
                     block_indent = indent
@@ -236,8 +286,8 @@ void _yaml_mata_parse(string scalar filepath,
 
                 /* --- Continuation lines (mirrors lines 529-553) --- */
                 if (value != "" & has_pending == 0 &
-                    value != "|" & value != "|-" &
-                    value != ">" & value != ">-") {
+                    (was_quoted | (value != "|" & value != "|-" &
+                                   value != ">" & value != ">-"))) {
 
                     next_line = fget(fh)
                     while (next_line != J(0, 0, "")) {
@@ -269,14 +319,16 @@ void _yaml_mata_parse(string scalar filepath,
                 }
 
                 /* Clean key name (spaces only - dots/hyphens preserved for entity codes) */
-                full_key = subinstr(full_key, " ", "_")
+                if (!rawkeys) full_key = subinstr(full_key, " ", "_")
                 /* Note: dots and hyphens NOT transformed here - ind_code preserves original format.
                    Field names are sanitized in _yaml_collapse via _yaml_safe_varname(). */
 
                 /* Determine type */
                 this_parent = parent_stack
 
-                if (value == "") {
+                /* a quoted empty value ('' or "") is an empty string,
+                   not a parent (v2.1.0) */
+                if (value == "" & !was_quoted) {
                     vtype    = "parent"
                     last_key = full_key
                 }
@@ -372,10 +424,11 @@ end
 
 program define _yaml_mataread
     version 14.0
-    syntax using/ [, BLOCKSCALARS]
+    syntax using/ [, BLOCKSCALARS RAWKEYS]
 
     local do_blockscalars = ("`blockscalars'" != "")
+    local do_rawkeys = ("`rawkeys'" != "")
 
     * Call Mata parser (dataset columns already created by yaml_read.ado)
-    mata: _yaml_mata_parse("`using'", `do_blockscalars')
+    mata: _yaml_mata_parse("`using'", `do_blockscalars', `do_rawkeys')
 end
