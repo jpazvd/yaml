@@ -6,8 +6,8 @@ This folder contains QA protocols and scripts for validating the `yaml` Stata mo
 
 | Metric | Value |
 |--------|-------|
-| **Total Tests** | 38 |
-| **Test Families** | ENV (3), EX (3), REG (20), FEAT (9), INT (3) |
+| **Total Tests** | 46 |
+| **Test Families** | ENV (4), EX (3), REG (23), FEAT (9), INT (3), CON (4) |
 | **Runner** | `qa/run_tests.do` |
 | **Log file** | `qa/logs/run_tests.log` (gitignored) |
 | **History** | `qa/test_history.txt` |
@@ -21,9 +21,10 @@ not exist. `adopath` then fails to pick up the working tree and `yaml`
 resolves to whatever copy is already installed — the suite runs green
 against code you did not change.
 
-Nothing in the suite currently detects this. ENV-01 checks that a `yaml`
-command is available, and one is: the installed one. That is why the
-working directory matters more than it looks.
+ENV-04 detects this: it fails when the `yaml.ado` that resolves is not this
+repo's `src/y`, or not the version the working tree declares. ENV-01 alone
+would not: it checks that a `yaml` command is available, and one is, the
+installed one.
 
 ### Full suite
 ```stata
@@ -48,7 +49,7 @@ do qa/run_tests.do verbose
 
 ## Test Families
 
-### 1. Environment (ENV) - 3 tests
+### 1. Environment (ENV) - 4 tests
 Ensures the module is installed and discoverable.
 
 | Test ID | Description |
@@ -56,6 +57,7 @@ Ensures the module is installed and discoverable.
 | ENV-01 | `yaml` command is available |
 | ENV-02 | `yaml` help file is available |
 | ENV-03 | Version header format matches pattern |
+| ENV-04 | The `yaml` under test is this repo's `src/y`, at the declared version |
 
 ### 2. Example Smoke Tests (EX) - 3 tests
 Runs example scripts to validate core workflows.
@@ -66,7 +68,7 @@ Runs example scripts to validate core workflows.
 | EX-02 | `examples/test_yaml_improvements.do` |
 | EX-03 | `examples/yaml_basic_examples.do` |
 
-### 3. Regression Tests (REG) - 18 tests
+### 3. Regression Tests (REG) - 23 tests
 Targeted regression tests for specific bug fixes. Every fixed bug gets a REG
 test that fails before the fix and passes after, so a regression cannot pass
 silently.
@@ -95,6 +97,7 @@ silently.
 | REG-20 | `yaml write` output parsed by an outside parser (PyYAML via Stata's Python); skipped, visibly, without it | v2.1.0 |
 | REG-21 | canonical parser reads lines with a backtick or a `"'` pair: comments, values, block scalar, continuation, list items; also `stream` and `locals` (#42) | v2.1.0 |
 | REG-22 | fastread returns the canonical rows: both parsers compared row by row (no option, blockscalars, rawkeys) on fixtures with backticks and `"'` pairs, lists of mappings, odd shapes and a line over 32,768 characters, and on every YAML file in examples/data and qa/fixtures; fields() and listkeys() (#51) | v3.0.0 |
+| REG-23 | a quoted value or list item over several lines is read whole, as PyYAML reads it, by all three readers (canonical, fastread, bulk): continuation lines with a colon, `- ` or `#`, blank lines, `''`; a quote that never closes, or is cut off by a shallower line, is kept as written; fails on 3.0.0 (#61) | v3.0.1 |
 
 REG-17 is the pattern worth copying. It materialises the *previous* build from
 git history, asserts the bug still reproduces against it, and only then asserts
@@ -154,8 +157,10 @@ with it:
 - **INT-03** runs each consumer's own version helpers on this `yaml.ado`, and
   checks the version against every floor the consumer sets. It also checks
   that the package ships the internal helpers wbopendata requires, and that
-  no consumer calls `fastread` (its output changed in 3.0.0). Vendored copies
-  and the installed yaml are reported, not tested.
+  no consumer calls `fastread` (its output changed in 3.0.0), and that the
+  copies of their calling programs the CON tests run still match the
+  packages' files. Vendored copies and the installed yaml are reported, not
+  tested.
 
 Consumers are looked up next to this checkout (`../wbopendata`,
 `../unicefdata`).
@@ -166,6 +171,35 @@ Consumers are looked up next to this checkout (`../wbopendata`,
 | INT-02 | wbopendata reads its indicators with this yaml (and with fastread) |
 | INT-03 | Packages that use yaml accept this version |
 
+### 6. Consumer-Contract Tests (CON) - 4 tests
+The calls wbopendata and unicefData make to read their indicator metadata,
+run against this checkout's `src/`. Unlike INT, they need no other
+repository: the fixtures are small files in `fixtures/` (`contract_*.yaml`)
+and the packages' calling programs are copies in `fixtures/consumers/`, so
+they also run in the published repository.
+
+- **CON-01/02** make each package's `yaml read` call and check the columns
+  and values it relies on.
+- **CON-03/04** run each package's calling program, which renames columns,
+  joins lists and fills defaults, and check the dataset it returns. The
+  wbopendata program falls back to its own parser when the read fails;
+  CON-03 makes that fallback an error.
+
+When a package changes its calling program, INT-03 fails until the copy in
+`fixtures/consumers/` is refreshed (see the README there).
+
+| Test ID | Package | Checks |
+|---------|---------|--------|
+| CON-01 | wbopendata | `yaml read …, indicators replace blockscalars strl` |
+| CON-02 | unicefData | `yaml read …, bulk collapse replace colfields(…)` |
+| CON-03 | wbopendata | `__wbod_parse_yaml_ind_v2` returns its 11 `field_*` columns |
+| CON-04 | unicefData | `__unicef_parse_ind_yaml_v2` returns its 11 columns |
+
+```stata
+do qa/scripts/test_consumer_contracts.do           // all four
+do qa/scripts/test_consumer_contracts.do CON-03    // one
+```
+
 ## Directory Structure
 
 | Directory | Contents |
@@ -174,7 +208,7 @@ Consumers are looked up next to this checkout (`../wbopendata`,
 | `fixtures/` | Test fixtures and sample YAML files |
 | `legacy/` | Legacy QA artifacts kept for reference |
 | `logs/` | Execution logs (gitignored) |
-| `scripts/` | Test scripts (32 files) |
+| `scripts/` | Test scripts (36 do-files) |
 | `tmp/` | Scratch space written during a run (gitignored) |
 
 ## Entry Points

@@ -21,8 +21,10 @@ from pathlib import Path
 # --- Regex patterns by file type ---
 
 # Stata: *! v X.Y.Z  or  *! version X.Y.Z  (optionally with SMCL prefix: {* *! ...)
+# The number must end at a word boundary, so a date such as "first version
+# 21Feb2026" is not read as version 21.
 RE_ADO = re.compile(
-    r"^\s*(?:\{\*\s*)?\*!\s*.*?\b(?:v|version)\b\s*([0-9]+(?:\.[0-9]+)*)",
+    r"^\s*(?:\{\*\s*)?\*!\s*.*?\b(?:v|version)\b\s*([0-9]+(?:\.[0-9]+)*)(?![0-9A-Za-z])",
     re.IGNORECASE,
 )
 RE_LEGACY = re.compile(

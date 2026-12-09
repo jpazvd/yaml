@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.0.0  08Dec2026}{...}
+{* *! version 3.0.1  09Dec2026}{...}
 {vieweralsosee "yaml examples" "help yaml_examples"}{...}
 {vieweralsosee "yaml what's new" "help yaml_whatsnew"}{...}
 {vieweralsosee "" "--"}{...}
@@ -14,7 +14,7 @@
 {viewerjumpto "References" "yaml##references"}{...}
 {viewerjumpto "Author" "yaml##author"}{...}
 {hline}
-{cmd:help yaml}{right:{bf:version 3.0.0}}
+{cmd:help yaml}{right:{bf:version 3.0.1}}
 {hline}
 
 {title:Title}
@@ -178,7 +178,11 @@ always typed {cmd:string}. Inside single quotes a doubled quote is one quote
 ({cmd:'it''s'} is read as {cmd:it's}); inside double quotes backslash
 sequences are kept literal, so a Windows path in double quotes is read as
 written. A quoted empty value ({cmd:''} or {cmd:""}) is a {cmd:string} with
-no characters, not a parent.
+no characters, not a parent. A quoted value or list item that does not close
+on its line runs on to the closing quote, as YAML writers wrap long values:
+every line up to the quote is text, even one with a colon, {cmd:- } or
+{cmd:#}; a line break is read as a space and each blank line as a line break
+(since 3.0.1; before, a continuation line with a colon started a new key).
 
 {pstd}
 {bf:Keys:} by default the canonical parser folds spaces, hyphens and dots in
@@ -1259,6 +1263,13 @@ altered silently rather than refused.
 {pstd}
 {bf:Block scalars} (multi-line strings with {cmd:|} or {cmd:>}) are supported via
 {opt blockscalars} in all parse modes (canonical, fast-read, and bulk).
+
+{pstd}
+{bf:Quoted values over several lines} are read in all parse modes. A quote
+that never closes, or is cut off by a line no deeper than its key, is not
+valid YAML; the value is then kept as written, opening quote included, and
+the next lines are read as usual. In a double-quoted value a backslash at
+the end of a line is kept, not read as an escaped line break.
 
 {pstd}
 {cmd:fastread} is the canonical parser written in Mata. It reads the same

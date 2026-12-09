@@ -2,6 +2,35 @@
 
 All notable changes to the yaml Stata package will be documented in this file.
 
+## [3.0.1] - 2026-12-09
+
+A quoted value that runs over several lines is read whole by all three
+readers. YAML writers wrap long values this way (PyYAML at 80 characters),
+so files written by Python tools were read wrongly.
+
+### Fixed
+
+- **Quoted values over several lines (#61).** A quoted value or list item
+  that does not close on its line now runs on to the closing quote, as YAML
+  reads it: every line up to the quote is text, even one with `: `, a
+  trailing `:`, `- ` or `#`; a line break is read as a space and each blank
+  line as a line break; the outer quotes are stripped and `''` decoded. Up
+  to 3.0.0 a continuation line with a colon was read as a new key, so the
+  value was cut there and a stray key added; a value joined over plain
+  lines kept its quotes and its `''`; a quoted list item was not joined.
+  The default parser, `fastread` and `bulk` are fixed alike, so REG-22's
+  row-by-row parity holds.
+- A quote that never closes, or is cut off by a line no deeper than its
+  key, is not valid YAML. Such a value is kept as written, opening quote
+  included, and the next lines are read as before (RR-5).
+
+### Tests
+
+- REG-23 (`qa/scripts/test_issue61_multiline.do`): 13 values checked
+  against PyYAML's reading of the same file, in all three readers, plus 8
+  values from a file with unclosed quotes, which must read as 3.0.0 reads
+  them. The first part fails on 3.0.0 in all three readers.
+
 ## [3.0.0] - 2026-12-08
 
 The `fastread` parser is rewritten as the canonical parser in Mata. It

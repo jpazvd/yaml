@@ -27,6 +27,7 @@ foreach arg of local args {
 		di as text "  ENV-01   yaml command is available"
 		di as text "  ENV-02   yaml help file is available"
 		di as text "  ENV-03   yaml version header format"
+		di as text "  ENV-04   yaml under test is THIS repo at the expected version"
 		di as text ""
 		di as text "  Core Examples (smoke tests):"
 		di as text "  EX-01    examples/test_yaml.do"
@@ -56,6 +57,7 @@ foreach arg of local args {
 		di as text "  REG-20   yaml write output read by an outside parser (PyYAML)"
 		di as text "  REG-21   canonical parser reads backticks and quote pairs (#42)"
 		di as text "  REG-22   fastread returns the canonical rows (parity on every YAML file) (#51)"
+		di as text "  REG-23   a quoted value over several lines is read whole, all readers (#61)"
 		di as text ""
 		di as text "  Feature Tests (v1.6.0):"
 		di as text "  FEAT-01  embedded double quotes via Mata st_sstore"
@@ -74,6 +76,12 @@ foreach arg of local args {
 		di as text "  INT-01   unicefdata yaml → cache → lookup pipeline"
 		di as text "  INT-02   wbopendata reads its indicators with this yaml"
 		di as text "  INT-03   Packages that use yaml accept this version"
+		di as text ""
+		di as text "  Consumer-Contract Tests:"
+		di as text "  CON-01   wbopendata's yaml call (indicators preset)"
+		di as text "  CON-02   unicefData's yaml call (bulk collapse colfields)"
+		di as text "  CON-03   wbopendata's calling program returns its dataset"
+		di as text "  CON-04   unicefData's calling program returns its dataset"
 		exit
 	}
 	else {
@@ -236,6 +244,75 @@ if "`target_test'" == "" | "`target_test'" == "ENV-03" {
 				test_fail, id("ENV-03") msg("version header not found")
 			}
 		}
+	}
+}
+
+* ENV-04: the yaml being tested is THIS working tree's, at the version the
+* working tree declares. -which yaml- succeeding is not enough: an installed
+* copy earlier on the adopath shadows src/y silently, and the suite then
+* certifies code that is not the code under review. Expected version is READ
+* from src/y/yaml.ado rather than hardcoded, so the check needs no edit at
+* release time and cannot drift from the package it guards.
+if "`target_test'" == "" | "`target_test'" == "ENV-04" {
+	test_start, id("ENV-04") desc("yaml under test is this repo at the expected version")
+
+	* what the working tree declares
+	local want ""
+	tempname wfh
+	capture file open `wfh' using "`root'/src/y/yaml.ado", read text
+	if (_rc == 0) {
+		local n 0
+		file read `wfh' wline
+		while (r(eof) == 0 & "`want'" == "" & `n' < 12) {
+			if regexm(`"`wline'"', "^[*]! v +([0-9]+[.][0-9]+[.][0-9]+)") {
+				local want = regexs(1)
+			}
+			local n = `n' + 1
+			file read `wfh' wline
+		}
+		file close `wfh'
+	}
+
+	* what the adopath actually resolves
+	local got ""
+	local gotpath ""
+	capture findfile yaml.ado
+	if (_rc == 0) {
+		local gotpath = subinstr("`r(fn)'", "\\", "/", .)
+		tempname gfh
+		capture file open `gfh' using "`gotpath'", read text
+		if (_rc == 0) {
+			local n 0
+			file read `gfh' gline
+			while (r(eof) == 0 & "`got'" == "" & `n' < 12) {
+				if regexm(`"`gline'"', "^[*]! v +([0-9]+[.][0-9]+[.][0-9]+)") {
+					local got = regexs(1)
+				}
+				local n = `n' + 1
+				file read `gfh' gline
+			}
+			file close `gfh'
+		}
+	}
+
+	local rootsafe = subinstr("`root'", "\\", "/", .)
+	local inrepo = (strpos(lower("`gotpath'"), lower("`rootsafe'/src/y")) == 1)
+
+	if ("`want'" == "") {
+		test_fail, id("ENV-04") msg("cannot read expected version from src/y/yaml.ado")
+	}
+	else if ("`got'" == "") {
+		test_fail, id("ENV-04") msg("cannot read version of the resolved yaml.ado")
+	}
+	else if (!`inrepo') {
+		test_fail, id("ENV-04") msg("SHADOWED: testing `gotpath' (v`got'), not this repo's src/y (v`want')")
+	}
+	else if ("`got'" != "`want'") {
+		test_fail, id("ENV-04") msg("version mismatch: resolved v`got', working tree declares v`want'")
+	}
+	else {
+		di as text "  yaml v`got' resolved from this repo"
+		test_pass, id("ENV-04")
 	}
 }
 
@@ -636,6 +713,26 @@ if "`target_test'" == "" | "`target_test'" == "REG-22" {
 	}
 }
 
+* REG-23: a quoted value that runs over several lines is read whole by the
+* canonical parser, fastread and bulk, as PyYAML reads it: a continuation
+* line holding ": " or ending in ":" is text, not a key; the outer quotes are
+* stripped and '' decoded; blank lines are line breaks; a quoted list item
+* is joined too (issue #61). Against 3.0.0 it fails in all three readers.
+* A quote that never closes, or is cut off by a line no deeper than its key,
+* is kept as written, as 3.0.0 reads it (RR-5 pins the same for one value).
+if "`target_test'" == "" | "`target_test'" == "REG-23" {
+	test_start, id("REG-23") desc("a quoted value over several lines is read whole, all readers (#61)")
+	capture quietly do "`qadir'/scripts/test_issue61_multiline.do"
+	local erc = _rc
+	qui do "`qadir'/_define_helpers.do"
+	if `erc' == 0 {
+		test_pass, id("REG-23")
+	}
+	else {
+		test_fail, id("REG-23") msg("test_issue61_multiline.do failed (rc=`erc')")
+	}
+}
+
 *===============================================================================
 * FEATURE TESTS (v1.6.0)
 *===============================================================================
@@ -810,6 +907,68 @@ if "`target_test'" == "" | "`target_test'" == "INT-03" {
 	}
 	else {
 		test_fail, id("INT-03") msg("test_cross_package_sync.do failed (rc=`erc')")
+	}
+}
+
+*-------------------------------------------------------------------------------
+* Consumer-contract tests (CON): the yaml calls of wbopendata and unicefData,
+* run against src/ with small fixtures and copies of their calling programs.
+* They need no other repository; INT-03 checks the copies are current.
+*-------------------------------------------------------------------------------
+
+* CON-01: wbopendata's call: yaml read, indicators replace blockscalars strl
+if "`target_test'" == "" | "`target_test'" == "CON-01" {
+	test_start, id("CON-01") desc("wbopendata's yaml call (indicators preset)")
+	capture quietly do "`qadir'/scripts/test_consumer_contracts.do" CON-01
+	local erc = _rc
+	qui do "`qadir'/_define_helpers.do"
+	if `erc' == 0 {
+		test_pass, id("CON-01")
+	}
+	else {
+		test_fail, id("CON-01") msg("test_consumer_contracts.do CON-01 failed (rc=`erc')")
+	}
+}
+
+* CON-02: unicefData's call: yaml read, bulk collapse replace colfields(...)
+if "`target_test'" == "" | "`target_test'" == "CON-02" {
+	test_start, id("CON-02") desc("unicefData's yaml call (bulk collapse colfields)")
+	capture quietly do "`qadir'/scripts/test_consumer_contracts.do" CON-02
+	local erc = _rc
+	qui do "`qadir'/_define_helpers.do"
+	if `erc' == 0 {
+		test_pass, id("CON-02")
+	}
+	else {
+		test_fail, id("CON-02") msg("test_consumer_contracts.do CON-02 failed (rc=`erc')")
+	}
+}
+
+* CON-03: wbopendata's __wbod_parse_yaml_ind_v2 (copy in qa/fixtures/consumers)
+if "`target_test'" == "" | "`target_test'" == "CON-03" {
+	test_start, id("CON-03") desc("wbopendata's calling program returns its dataset")
+	capture quietly do "`qadir'/scripts/test_consumer_contracts.do" CON-03
+	local erc = _rc
+	qui do "`qadir'/_define_helpers.do"
+	if `erc' == 0 {
+		test_pass, id("CON-03")
+	}
+	else {
+		test_fail, id("CON-03") msg("test_consumer_contracts.do CON-03 failed (rc=`erc')")
+	}
+}
+
+* CON-04: unicefData's __unicef_parse_ind_yaml_v2 (copy in qa/fixtures/consumers)
+if "`target_test'" == "" | "`target_test'" == "CON-04" {
+	test_start, id("CON-04") desc("unicefData's calling program returns its dataset")
+	capture quietly do "`qadir'/scripts/test_consumer_contracts.do" CON-04
+	local erc = _rc
+	qui do "`qadir'/_define_helpers.do"
+	if `erc' == 0 {
+		test_pass, id("CON-04")
+	}
+	else {
+		test_fail, id("CON-04") msg("test_consumer_contracts.do CON-04 failed (rc=`erc')")
 	}
 }
 

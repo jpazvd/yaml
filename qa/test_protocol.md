@@ -2,7 +2,7 @@
 
 **Date:** 06Aug2026  
 **Version:** 2.2  
-**Total Tests:** 35 (the runner prints the authoritative per-run count in its summary)
+**Total Tests:** 37 (the runner prints the authoritative per-run count in its summary)
 
 ## Purpose
 
@@ -45,7 +45,7 @@ Run the QA runner:
 do qa/run_tests.do
 ```
 
-This runs all 38 tests and writes logs to `qa/logs/run_tests.log`.
+This runs all 45 tests and writes logs to `qa/logs/run_tests.log`.
 
 ### Run Specific Test
 
@@ -62,12 +62,20 @@ do qa/run_tests.do list
 
 ## Test Coverage
 
-### Environment (ENV) - 3 tests
+### Environment (ENV) - 4 tests
 | Test | Description | Pass Criteria |
 |------|-------------|---------------|
 | ENV-01 | `yaml` command available | `which yaml` returns path |
 | ENV-02 | Help file available | `help yaml` succeeds |
 | ENV-03 | Version header format | Matches `*! v[0-9]+.[0-9]+.[0-9]+` |
+| ENV-04 | Not shadowed | the resolved `yaml.ado` is this repo's `src/y`, at the version the working tree declares |
+
+ENV-04 is the one that catches a green run against the wrong code. `which yaml`
+succeeding is not enough: if the suite is started from a directory without
+`src/`, the `adopath ++` entries point at nothing, an already-installed copy
+answers, and every other test then certifies code that is not in the working
+tree. ENV-04 reads the expected version from `src/y/yaml.ado` rather than
+hardcoding it, so it needs no edit at release time.
 
 ### Example Scripts (EX) - 3 tests
 | Test | Script | Pass Criteria |
@@ -76,7 +84,7 @@ do qa/run_tests.do list
 | EX-02 | `test_yaml_improvements.do` | Runs without error |
 | EX-03 | `yaml_basic_examples.do` | Runs without error |
 
-### Regression (REG) - 8 tests
+### Regression (REG) - 18 tests
 | Test | Bug | Pass Criteria |
 |------|-----|---------------|
 | REG-01 | BUG-1/2 | Nested lists preserve hierarchy |
@@ -142,24 +150,24 @@ Only if automated tests fail or for exploratory validation:
 
 ## Success Criteria
 
-- **36/38 tests pass** - every ENV, EX, REG, FEAT and CON test completes
-  without error.
-- **INT-02 and INT-03 are RED BY DESIGN** and are the only accepted
-  failures. They compare this package against sibling repos on disk and
-  stay red until those siblings re-vendor at the SSC release. Any *other*
-  failure is a stop. Do not "fix" the suite by making these green.
+- **45/45 tests pass** - every ENV, EX, REG, FEAT, INT and CON test completes
+  without error. Any failure is a stop. (Up to 2.1.0, INT-02 and INT-03
+  were red by design; since 3.0.0 they test this checkout against the
+  packages that use yaml, and must pass. INT tests skip when the sibling
+  repos are absent.)
 - **No unexplained rc != 0** - the runner summary count is authoritative,
   and is reconciled against the declared roster in the listing block, so a
   test that silently stops running shows as a shortfall rather than as a
   smaller number of passes.
 - **Log parseable** - `qa/logs/run_tests.log` carries line-initial `PASS:`
-  / `FAIL:` / `SKIP:` watermarks plus the completion sentinel, so
-  `stqa_scanlog` can re-derive the verdict independently of the runner own
-  counters.
+  / `FAIL:` / `SKIP:` watermarks plus the completion sentinel, so any tool can
+  re-derive the verdict from the log alone, independently of the runner's own
+  counters. The suite has no external dependency: the watermarks are a log
+  format, not a contract with a particular reader.
 
 ## Logging
 
 | File | Purpose |
 |------|---------|
 | `qa/logs/run_tests.log` | Current run log (gitignored) |
-| `qa/test_history.txt` | Append-only test history (maintainer-local; excluded from the public package) |
+| `qa/test_history.txt` | Append-only test history; published with branch names redacted (see `qa/README.md`) |

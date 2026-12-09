@@ -1,7 +1,8 @@
 {smcl}
-{* *! version 3.0.0  08Dec2026}{...}
+{* *! version 3.0.1  09Dec2026}{...}
 {vieweralsosee "yaml" "help yaml"}{...}
 {vieweralsosee "yaml examples" "help yaml_examples"}{...}
+{viewerjumpto "v3.0.1" "yaml_whatsnew##v301"}{...}
 {viewerjumpto "v3.0.0" "yaml_whatsnew##v300"}{...}
 {viewerjumpto "v2.1.0" "yaml_whatsnew##v210"}{...}
 {viewerjumpto "v2.0.1" "yaml_whatsnew##v201"}{...}
@@ -16,7 +17,7 @@
 {viewerjumpto "v1.4.0" "yaml_whatsnew##v140"}{...}
 {viewerjumpto "v1.3.1" "yaml_whatsnew##v131"}{...}
 {hline}
-{cmd:help yaml what's new}{right:{bf:version 3.0.0}}
+{cmd:help yaml what's new}{right:{bf:version 3.0.1}}
 {hline}
 
 {title:What's New in yaml}
@@ -24,6 +25,25 @@
 {pstd}
 {it:Return to {help yaml:main help file}}
 {p_end}
+
+
+{marker v301}{...}
+{title:Version 3.0.1 (09Dec2026)}
+
+{pstd}
+{bf:Quoted values over several lines} {hline 2} a quoted value or list item
+that does not close on its line runs on to the closing quote, as YAML reads
+it: every line up to the quote is text (a colon, {cmd:- } or {cmd:#} in it
+included), a line break becomes a space and each blank line a line break,
+and the quotes are stripped ({cmd:''} becomes {cmd:'}). Up to 3.0.0 a
+continuation line with a colon was read as a new key, so the value was cut
+there; a joined value kept its quotes; a quoted list item was not joined.
+YAML writers wrap long values this way (PyYAML at 80 characters). All three
+readers are fixed: the default parser, {opt fastread} and {opt bulk} (#61).
+
+{pstd}
+A quote that never closes, or is cut off by a line no deeper than its key,
+is not valid YAML; such a value is kept as written, as before.
 
 
 {marker v300}{...}

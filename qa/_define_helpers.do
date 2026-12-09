@@ -16,7 +16,7 @@ capture program drop test_pass
 program define test_pass
 	syntax, id(string)
 	global pass_count = $pass_count + 1
-	di as result "PASS `id'"
+	di as result "PASS: `id'"
 end
 
 capture program drop test_fail
@@ -24,12 +24,12 @@ program define test_fail
 	syntax, id(string) msg(string)
 	global fail_count = $fail_count + 1
 	global failed_tests = "$failed_tests `id'"
-	di as error "FAIL `id': `msg'"
+	di as error "FAIL: `id' `msg'"
 end
 
 capture program drop test_skip
 program define test_skip
 	syntax, id(string) msg(string)
 	global skip_count = $skip_count + 1
-	di as text "SKIP `id': `msg'"
+	di as text "SKIP: `id' `msg'"
 end
