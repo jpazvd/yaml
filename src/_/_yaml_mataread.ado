@@ -1,6 +1,8 @@
 *******************************************************************************
 *! _yaml_mataread
-*! v 2.1.0   04Dec2026               by Joao Pedro Azevedo (UNICEF)
+*! v 3.0.1   09Dec2026               by Joao Pedro Azevedo (UNICEF)
+*! v3.0.1: a quoted value over several lines is read whole, as the
+*!   canonical parser reads it (#61).
 *! v2.1.0: parity with the canonical parser for what yaml write 2.1.0 emits:
 *!   '' inside single quotes is one quote; a quoted empty value is a string;
 *!   a single-quoted key is split after its closing quote; rawkeys keeps
@@ -36,11 +38,81 @@ real scalar _yaml_m_qend(string scalar v)
     return(0)
 }
 
+// position of the quote closing the double-quoted scalar that opens v (a
+// backslash escapes the next character); 0 if it never closes
+real scalar _yaml_m_dqend(string scalar v)
+{
+    real scalar i, n
+    string scalar c
+
+    n = strlen(v)
+    i = 2
+    while (i <= n) {
+        c = substr(v, i, 1)
+        if (c == char(92)) {
+            i = i + 2
+            continue
+        }
+        if (c == char(34)) return(i)
+        i++
+    }
+    return(0)
+}
+
+// 1 if v opens a quoted scalar that does not close on its line (#61)
+real scalar _yaml_m_qopen(string scalar v)
+{
+    string scalar f
+
+    f = substr(v, 1, 1)
+    if (f == "'") return(_yaml_m_qend(v) == 0)
+    if (f == `"""') return(_yaml_m_dqend(v) == 0)
+    return(0)
+}
+
+// the quoted scalar v (on a line indented ind), run on over the next lines
+// of fh up to its closing quote and folded as YAML folds it: one space, or
+// one line break for each blank line in between (as the canonical parser,
+// #61). Only if the quote closes before the end of the file and before a
+// line no deeper than ind: v becomes the joined value and the result is 1.
+// Otherwise v is left as it was, fh goes back to where it was, and the
+// result is 0.
+real scalar _yaml_m_qfold(real scalar fh, string scalar v, real scalar ind)
+{
+    string scalar nl, nt, w
+    real scalar nb, k, pos, ni
+
+    pos = ftell(fh)
+    w = v
+    nb = 0
+    nl = fget(fh)
+    while (nl != J(0, 0, "")) {
+        nt = strtrim(nl)
+        if (nt == "") nb++
+        else {
+            ni = 0
+            while (substr(nl, ni + 1, 1) == " ") ni++
+            if (ni <= ind) break
+            if (nb == 0) w = w + " "
+            for (k = 1; k <= nb; k++) w = w + char(10)
+            w = w + nt
+            nb = 0
+            if (!_yaml_m_qopen(w)) {
+                v = w
+                return(1)
+            }
+        }
+        nl = fget(fh)
+    }
+    fseek(fh, pos, -1)
+    return(0)
+}
+
 void _yaml_mata_parse(string scalar filepath,
                       real scalar do_blockscalars,
                       real scalar rawkeys)
 {
-    real scalar qe, qc
+    real scalar qe, qc, qjoined
     string scalar qrest
     real scalar fh, n, capacity
     real scalar indent, current_indent, n_levels, level, max_depth
@@ -150,6 +222,8 @@ void _yaml_mata_parse(string scalar filepath,
         /* --- List item handling (mirrors lines 395-472) --- */
         if (substr(trimmed, 1, 2) == "- ") {
             item_value = strtrim(substr(trimmed, 3, .))
+            /* a quoted item that does not close on its line (#61) */
+            if (_yaml_m_qopen(item_value)) (void) _yaml_m_qfold(fh, item_value, indent)
 
             /* Sequences of mappings ("- key: value") are supported only by
                the canonical parser; fail explicitly instead of storing a
@@ -236,6 +310,15 @@ void _yaml_mata_parse(string scalar filepath,
                 value = strtrim(substr(trimmed, colon_pos + 1, .))
                 vtype = ""
 
+                /* A quoted value that does not close on its line runs on
+                   over the next lines up to the closing quote, whatever
+                   they hold (a colon, "- ", "#"). It used to stop at a line
+                   with ": ", cutting the value, and kept the quotes of a
+                   joined value (#61). Kept as written if it never closes
+                   (_yaml_m_qfold). */
+                qjoined = 0
+                if (_yaml_m_qopen(value)) qjoined = _yaml_m_qfold(fh, value, indent)
+
                 /* Remove quotes */
                 was_quoted = 0
                 if (strlen(value) >= 2) {
@@ -285,7 +368,7 @@ void _yaml_mata_parse(string scalar filepath,
                 }
 
                 /* --- Continuation lines (mirrors lines 529-553) --- */
-                if (value != "" & has_pending == 0 &
+                if (value != "" & has_pending == 0 & !qjoined &
                     (was_quoted | (value != "|" & value != "|-" &
                                    value != ">" & value != ">-"))) {
 

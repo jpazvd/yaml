@@ -1,7 +1,13 @@
 *******************************************************************************
 * yaml_read
-*! v 3.0.0   08Dec2026               by Joao Pedro Azevedo (UNICEF)
+*! v 3.0.1   09Dec2026               by Joao Pedro Azevedo (UNICEF)
 * Read YAML file into Stata (dataset by default, or frame)
+* v3.0.1: a quoted value (or list item) that does not close on its line runs
+*         on to the closing quote: every line up to it is text, folded as
+*         YAML folds it, and the quotes are stripped. A continuation line
+*         with a colon used to start a new key, cutting the value (#61). A
+*         quote that never closes, or is cut off by a line no deeper than
+*         its key, is kept as written, as before.
 * v3.0.0: fastread returns the canonical layout (key value level parent
 *         type) and the same rows: _yaml_fastread is a Mata port of the
 *         parser below. It accepts rawkeys and returns r(max_level).
@@ -641,6 +647,41 @@ program define yaml_read, rclass
             * List item - store as separate row with type "list_item"
             mata: _yaml_rest("item_value", "trimmed")
 
+            * A quoted item that does not close on its line runs on over the
+            * next lines up to the closing quote, whatever they hold (#61).
+            * The lines are joined only if the quote closes before the end of
+            * the file and before a line no deeper than the dash; otherwise
+            * the item is kept as written (as before) and reading resumes on
+            * the next line.
+            mata: _yaml_qopen("item_value")
+            if (`_qo') {
+                mata: _yaml_set("_qsave", "item_value")
+                file seek `fh' query
+                local _qpos = r(loc)
+                local _qnb = 0
+                local _qok = 0
+                file read `fh' line
+                while (r(eof) == 0) {
+                    mata: _yaml_line("line", "next_trim", "_nx_")
+                    if (`_nx_e') local _qnb = `_qnb' + 1
+                    else if (`_nx_ind' <= `indent') continue, break
+                    else {
+                        mata: _yaml_qfold("item_value", "next_trim", `_qnb')
+                        local _qnb = 0
+                        mata: _yaml_qopen("item_value")
+                        if (!`_qo') {
+                            local _qok = 1
+                            continue, break
+                        }
+                    }
+                    file read `fh' line
+                }
+                if (!`_qok') {
+                    mata: _yaml_set("item_value", "_qsave")
+                    file seek `fh' `_qpos'
+                }
+            }
+
             * Strip one matching pair of outer quotes. This is done in Mata, not with
             * substr(`"`value'"', 1, 1), because expanding a macro into an expression
             * re-exposes any quote characters it contains to Stata's parser: a value like
@@ -751,6 +792,50 @@ program define yaml_read, rclass
                 mata: _yaml_q("value", "_yq_", 1)
                 local was_quoted = `_yq_q'
 
+                * A quoted value that does not close on its line runs on over
+                * the next lines up to the closing quote: every line is text,
+                * whatever it holds (a colon, "- ", "#"), folded as YAML folds
+                * it. It used to stop at a line with a colon, cutting the
+                * value, and kept the quotes of a joined value (#61). The
+                * lines are joined only if the quote closes before the end of
+                * the file and before a line no deeper than the key; otherwise
+                * the value is kept as written (as before) and the file is
+                * read on from the next line.
+                local _qjoined = 0
+                if (!`was_quoted' & !`_yq_blk') {
+                    mata: _yaml_qopen("value")
+                    if (`_qo') {
+                        mata: _yaml_set("_qsave", "value")
+                        file seek `fh' query
+                        local _qpos = r(loc)
+                        local _qnb = 0
+                        file read `fh' line
+                        while (r(eof) == 0) {
+                            mata: _yaml_line("line", "next_trim", "_nx_")
+                            if (`_nx_e') local _qnb = `_qnb' + 1
+                            else if (`_nx_ind' <= `indent') continue, break
+                            else {
+                                mata: _yaml_qfold("value", "next_trim", `_qnb')
+                                local _qnb = 0
+                                mata: _yaml_qopen("value")
+                                if (!`_qo') {
+                                    local _qjoined = 1
+                                    continue, break
+                                }
+                            }
+                            file read `fh' line
+                        }
+                        if (`_qjoined') {
+                            mata: _yaml_q("value", "_yq_", 1)
+                            local was_quoted = `_yq_q'
+                        }
+                        else {
+                            mata: _yaml_set("value", "_qsave")
+                            file seek `fh' `_qpos'
+                        }
+                    }
+                }
+
                 * Block scalar handling (|, >, |-, >-)
                 if ("`blockscalars'" != "" & `_yq_blk') {
                     local block_style `"`value'"'
@@ -781,7 +866,7 @@ program define yaml_read, rclass
                 * Continuation lines: plain scalar spanning multiple lines
                 local _vn : length local value
                 local _joined = 0
-                if (`_vn' > 0 & `has_pending' == 0 & !`_yq_blk') {
+                if (`_vn' > 0 & `has_pending' == 0 & !`_yq_blk' & !`_qjoined') {
                     file read `fh' line
                     while (r(eof) == 0) {
                         mata: _yaml_line("line", "next_trim", "_nx_")
@@ -1134,6 +1219,9 @@ capture mata: mata drop _yaml_kv()
 capture mata: mata drop _yaml_bjoin()
 capture mata: mata drop _yaml_plain()
 capture mata: mata drop _yaml_dsapp()
+capture mata: mata drop _yaml_dqend()
+capture mata: mata drop _yaml_qopen()
+capture mata: mata drop _yaml_qfold()
 
 mata:
 
@@ -1308,6 +1396,53 @@ real scalar _yaml_qend(string scalar v)
         i++
     }
     return(0)
+}
+
+// position of the quote that closes the double-quoted scalar opening v (a
+// backslash escapes the character after it); 0 if it never closes
+real scalar _yaml_dqend(string scalar v)
+{
+    real scalar i, n
+    string scalar c
+
+    n = strlen(v)
+    i = 2
+    while (i <= n) {
+        c = substr(v, i, 1)
+        if (c == char(92)) {
+            i = i + 2
+            continue
+        }
+        if (c == char(34)) return(i)
+        i++
+    }
+    return(0)
+}
+
+// sets _qo: 1 if the value in macname opens a quoted scalar that does not
+// close on its line, so it runs on over the next lines (#61)
+void _yaml_qopen(string scalar macname)
+{
+    string scalar v, f
+
+    v = st_local(macname)
+    f = substr(v, 1, 1)
+    if (f == char(39)) st_local("_qo", strofreal(_yaml_qend(v) == 0))
+    else if (f == char(34)) st_local("_qo", strofreal(_yaml_dqend(v) == 0))
+    else st_local("_qo", "0")
+}
+
+// a := a + the next line b of a quoted scalar, folded as YAML folds it: one
+// space, or one line break for each of the nb blank lines in between (#61)
+void _yaml_qfold(string scalar a, string scalar b, real scalar nb)
+{
+    string scalar s
+    real scalar k
+
+    s = st_local(a)
+    if (nb == 0) s = s + " "
+    for (k = 1; k <= nb; k++) s = s + char(10)
+    st_local(a, s + st_local(b))
 }
 
 // A line that opens with a single-quoted key, as yaml write emits for a key

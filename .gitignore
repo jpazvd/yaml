@@ -115,6 +115,9 @@ qa/fixtures/_wbopendata_indicators.yaml
 # QA fixtures (extracted from fixtures.zip on first run)
 # -----------------------------------------------------------------------------
 qa/fixtures/*.yaml
+# ...except the consumer-contract fixtures (CON), which are source: the CON
+# tests run without fixtures.zip.
+!qa/fixtures/contract_*.yaml
 
 # R&R staging run directory (generated; audit-trail files ship in the SJ package zip).
 # R&R* so each round is covered. This directory holds copies of src/ that are

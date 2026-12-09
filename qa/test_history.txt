@@ -783,6 +783,19 @@ Result:    FAILED
 Failed:     INT-02 INT-03
 Log:       run_tests.log
 ======================================================================
+Test Run:   8 Aug 2026
+Started:   08:54:53
+Ended:     08:57:53
+Duration:  3m 0s
+Branch:    (feature branch)
+Version:   2.0.1
+Stata:     17
+Tests:     37 run, 35 passed, 2 failed
+Skipped:   0
+Result:    FAILED
+Failed:     INT-02 INT-03
+Log:       run_tests.log
+======================================================================
 
 ======================================================================
 Test Run:   4 Dec 2026
@@ -868,6 +881,48 @@ Branch:    (feature branch)
 Version:   3.0.0
 Stata:     17
 Tests:     40 run, 40 passed, 0 failed
+Skipped:   0
+Result:    ALL TESTS PASSED
+Log:       run_tests.log
+======================================================================
+
+======================================================================
+Test Run:   8 Dec 2026
+Started:   14:24:28
+Ended:     14:25:08
+Duration:  0m 40s
+Branch:    (feature branch)
+Version:   3.0.0
+Stata:     17
+Tests:     41 run, 41 passed, 0 failed
+Skipped:   0
+Result:    ALL TESTS PASSED
+Log:       run_tests.log
+======================================================================
+
+======================================================================
+Test Run:   8 Dec 2026
+Started:   15:28:13
+Ended:     15:29:10
+Duration:  0m 57s
+Branch:    (feature branch)
+Version:   3.0.0
+Stata:     17
+Tests:     45 run, 45 passed, 0 failed
+Skipped:   0
+Result:    ALL TESTS PASSED
+Log:       run_tests.log
+======================================================================
+
+======================================================================
+Test Run:   9 Dec 2026
+Started:   10:02:31
+Ended:     10:03:08
+Duration:  0m 37s
+Branch:    (feature branch)
+Version:   3.0.1
+Stata:     17
+Tests:     46 run, 46 passed, 0 failed
 Skipped:   0
 Result:    ALL TESTS PASSED
 Log:       run_tests.log

@@ -1,8 +1,10 @@
 *******************************************************************************
 * _yaml_fastread
-*! v 3.0.0   08Dec2026               by Joao Pedro Azevedo (UNICEF)
+*! v 3.0.1   09Dec2026               by Joao Pedro Azevedo (UNICEF)
 * Fast-read parser (opt-in): the canonical parser, in Mata
 *
+* v3.0.1: a quoted value over several lines is read whole, as the
+*   canonical parser reads it (#61).
 * v3.0.0: rewritten as a Mata port of the canonical parser in yaml_read.
 *   It returns the same variables (key value level parent type), the same
 *   keys and the same rows, and it is many times faster. No line is
@@ -81,6 +83,9 @@ capture mata: mata drop _yfr_ind()
 capture mata: mata drop _yfr_lines()
 capture mata: mata drop _yfr_addl()
 capture mata: mata drop _yfr_width()
+capture mata: mata drop _yfr_dqend()
+capture mata: mata drop _yfr_qopen()
+capture mata: mata drop _yfr_qfold()
 
 mata:
 
@@ -168,6 +173,74 @@ real scalar _yfr_qend(string scalar v)
     return(0)
 }
 
+// position of the quote closing the double-quoted scalar that opens v (as
+// _yaml_dqend); 0 if it never closes
+real scalar _yfr_dqend(string scalar v)
+{
+    real scalar i, n
+    string scalar c
+
+    n = strlen(v)
+    i = 2
+    while (i <= n) {
+        c = substr(v, i, 1)
+        if (c == char(92)) {
+            i = i + 2
+            continue
+        }
+        if (c == char(34)) return(i)
+        i++
+    }
+    return(0)
+}
+
+// 1 if v opens a quoted scalar that does not close on its line (as
+// _yaml_qopen, #61)
+real scalar _yfr_qopen(string scalar v)
+{
+    string scalar f
+
+    f = substr(v, 1, 1)
+    if (f == char(39)) return(_yfr_qend(v) == 0)
+    if (f == char(34)) return(_yfr_dqend(v) == 0)
+    return(0)
+}
+
+// the quoted scalar v that opens on line i (indented ind), run on over the
+// next lines up to its closing quote and folded as YAML folds it (as the
+// canonical parser, #61). Only if the quote closes before the end of the
+// file and before a line no deeper than ind: v becomes the joined value, i
+// the last line read, and the result is 1. Otherwise v and i are left as
+// they were and the result is 0.
+real scalar _yfr_qfold(string colvector L, real scalar i, string scalar v,
+    real scalar ind)
+{
+    real scalar j, N, nb, k
+    string scalar nt, w
+
+    N = rows(L)
+    nb = 0
+    w = v
+    for (j = i + 1; j <= N; j++) {
+        nt = strtrim(L[j])
+        if (nt == "") {
+            nb++
+            continue
+        }
+        if (_yfr_ind(L[j]) <= ind) return(0)
+        if (nb == 0) w = w + " "
+        for (k = 1; k <= nb; k++) w = w + char(10)
+        w = w + nt
+        nb = 0
+        if (!_yfr_qopen(w)) {
+            v = w
+            i = j
+            return(1)
+        }
+    }
+    return(0)
+}
+
 // the list item opens a mapping (as _yaml_seq)
 real scalar _yfr_seq(string scalar v)
 {
@@ -231,7 +304,7 @@ void _yfr_parse(string scalar path, real scalar blk, real scalar raw)
     real colvector Lv, indl, mix
     string scalar t, ps, lastk, key, val, fk, lk, ip, ty, tp, nt, bsty, bval, f, rest
     real scalar N, i, j, k, n, ind, cur, nl, lev, maxl, li, isl, lv, fl, e, c
-    real scalar cpos, wq, q, n0, vn, joined, isblk, boolv, nullv, nind
+    real scalar cpos, wq, q, n0, vn, joined, isblk, boolv, nullv, nind, qj
 
     L = _yfr_lines(path)
     N = rows(L)
@@ -324,6 +397,7 @@ void _yfr_parse(string scalar path, real scalar blk, real scalar raw)
         if (isl) {
             // a list item: <list>_N, type list_item
             val = strtrim(substr(t, 3, .))
+            if (_yfr_qopen(val)) (void) _yfr_qfold(L, i, val, ind)
             n0 = strlen(val)
             f = substr(val, 1, 1)
             if (n0 >= 2 & f == substr(val, n0, 1) & (f == char(34) | f == char(39))) {
@@ -371,6 +445,12 @@ void _yfr_parse(string scalar path, real scalar blk, real scalar raw)
         }
         if (!cpos) continue
 
+        // a quoted value that does not close on its line runs on over the
+        // next lines up to the closing quote (#61); kept as written if it
+        // never closes (_yfr_qfold)
+        qj = 0
+        if (_yfr_qopen(val)) qj = _yfr_qfold(L, i, val, ind)
+
         // strip one matching pair of outer quotes and classify (_yaml_q)
         n0 = strlen(val)
         f = substr(val, 1, 1)
@@ -405,7 +485,7 @@ void _yfr_parse(string scalar path, real scalar blk, real scalar raw)
         // continuation lines of a plain scalar
         vn = strlen(val)
         joined = 0
-        if (vn > 0 & !isblk) {
+        if (vn > 0 & !isblk & !qj) {
             for (j = i + 1; j <= N; j++) {
                 nt = strtrim(L[j])
                 nind = _yfr_ind(L[j])

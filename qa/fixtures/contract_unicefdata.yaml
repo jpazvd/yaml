@@ -1,0 +1,21 @@
+# Contract fixture: unicefData consumer
+# Mirrors unicefdata unicef_indicators_metadata.yaml (trimmed to 2 real entries).
+# Exercised by unicefdata __unicef_parse_ind_yaml_v2.ado:
+#   yaml read using <file>, bulk collapse replace ///
+#       colfields(code;name;description;urn;parent;tier;tier_reason;dataflows;disaggregations;disaggregations_with_totals)
+_metadata:
+  version: '1.0'
+  source: UNICEF Data Warehouse
+  total_indicators: 2
+indicators:
+  CME:
+    code: CME
+    name: Child mortality
+    description: Child mortality
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).CME
+  CME_ARR_U5MR:
+    code: CME_ARR_U5MR
+    name: Annual rate of reduction in under-five mortality rate
+    description: Annual rate of reduction in under-five mortality rate
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).CME_ARR_U5MR
+    parent: CME

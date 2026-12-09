@@ -13,7 +13,7 @@ cd <repo-root>
 
 ## What It Runs
 
-The suite is 38 tests across five families. The tables below map the main
+The suite is 45 tests across six families. The tables below map the main
 ones to the scripts that implement them, as an orientation aid — they are
 **not a complete roster**, and REG-09 onward are deliberately not repeated
 here.
@@ -28,6 +28,7 @@ roster now, and this is not it.
 - ENV-01: `yaml` command is available
 - ENV-02: `yaml` help file is available
 - ENV-03: Version header format
+- ENV-04: the `yaml` under test is this repo's `src/y`, at the declared version
 
 ### Example Scripts (EX)
 - `examples/test_yaml.do`
@@ -65,6 +66,11 @@ roster now, and this is not it.
 | `test_unicefdata_integration.do` | INT-01 | unicefdata yaml → cache → lookup |
 | `test_wbopendata_integration.do` | INT-02 | wbopendata yaml → cache → lookup |
 | `test_cross_package_sync.do` | INT-03 | Cross-package version sync |
+
+### Consumer-Contract Tests (CON)
+| Script | Test ID | Description |
+|--------|---------|-------------|
+| `test_consumer_contracts.do` | CON-01 to CON-04 | wbopendata's and unicefData's yaml calls and calling programs |
 
 ## Required Fixtures
 
