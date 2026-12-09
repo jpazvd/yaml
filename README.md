@@ -3,7 +3,7 @@
 [![Stata Version](https://img.shields.io/badge/Stata-14%2B-blue)](https://www.stata.com/)
 [![YAML 1.2](https://img.shields.io/badge/YAML-1.2-orange)](https://yaml.org/spec/1.2.2/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-3.0.1-brightgreen)](https://github.com/jpazvd/yaml/releases/tag/v3.0.1)
+[![Version](https://img.shields.io/badge/version-3.0.2-brightgreen)](https://github.com/jpazvd/yaml/releases/tag/v3.0.2)
 
 ## Description
 
@@ -11,7 +11,7 @@
 
 The command implements a **restricted block-style subset** of [YAML 1.2](https://yaml.org/spec/1.2.2/) (3rd Edition, 2021), the current authoritative YAML standard. This subset covers the most commonly used features for configuration files and metadata management. It is implemented in pure Stata with no external dependencies.
 
-**Latest:** [v3.0.1](https://github.com/jpazvd/yaml/releases/tag/v3.0.1) — a quoted value that runs over several lines, as YAML writers wrap long values, is read whole by all three readers (default, `fastread`, `bulk`). Up to 3.0.0 a continuation line with a colon started a new key, cutting the value; a joined value kept its quotes; a quoted list item was not joined (#61). v3.0.0 rewrote `fastread` as the default parser in Mata, with the same variables, keys and rows, many times faster; code written for its old layout (`key field value list line`) must change. See [Fast-Read Output Schema](#fast-read-output-schema) and the [CHANGELOG](CHANGELOG.md).
+**Latest:** [v3.0.2](https://github.com/jpazvd/yaml/releases/tag/v3.0.2) — a quoted value reads the same wrapped over several lines as on one line, in all three readers (default, `fastread`, `bulk`): the default parser no longer cuts a value whose first line ends in an escaped quote, and in double quotes a backslash that ends a line joins the two lines, as PyYAML wraps such values (#64). v3.0.1 made all three readers read a quoted value over several lines whole, where a continuation line with a colon used to start a new key (#61). v3.0.0 rewrote `fastread` as the default parser in Mata, with the same variables, keys and rows, many times faster; code written for its old layout (`key field value list line`) must change. See [Fast-Read Output Schema](#fast-read-output-schema) and the [CHANGELOG](CHANGELOG.md).
 
 **Current feature set:** [v2.0.0](https://github.com/jpazvd/yaml/releases/tag/v2.0.0) added sequences of mappings (`list_map`), a unified quoting rule across all three parsers, boolean and null fidelity in `yaml write`, multi-level colon paths in `yaml get`, and `r(found)` from `yaml list`. See the [CHANGELOG](CHANGELOG.md) for earlier releases.
 
@@ -56,7 +56,7 @@ installs exactly that release and nothing later, which is what a replication
 package or a shared pipeline wants:
 
 ```stata
-net install yaml, from("https://raw.githubusercontent.com/jpazvd/yaml/v3.0.1/src/") replace
+net install yaml, from("https://raw.githubusercontent.com/jpazvd/yaml/v3.0.2/src/") replace
 ```
 
 Confirm what you ended up with:
@@ -583,17 +583,17 @@ yaml/
 ├── README.md              # This file
 ├── .gitignore
 ├── src/y/
-│   ├── yaml.ado           # Main command dispatcher (v3.0.1)
+│   ├── yaml.ado           # Main command dispatcher (v3.0.2)
 │   ├── yaml.sthlp         # Stata help file
 │   └── README.md          # Command documentation with production examples
 ├── src/_/
-│   ├── _yaml_mataread.ado # Mata bulk-load parser (v3.0.1)
-│   ├── _yaml_fastread.ado # Mata fast-read parser (v3.0.1)
+│   ├── _yaml_mataread.ado # Mata bulk-load parser (v3.0.2)
+│   ├── _yaml_fastread.ado # Mata fast-read parser (v3.0.2)
 │   └── _yaml_collapse.ado # Wide-format collapse helper (v1.7.0)
 ├── qa/
-│   ├── run_tests.do       # QA runner (46 tests)
+│   ├── run_tests.do       # QA runner (47 tests)
 │   ├── README.md          # QA framework documentation
-│   ├── scripts/           # Test scripts (37 files)
+│   ├── scripts/           # Test scripts (38 files)
 │   └── fixtures/          # Test fixtures
 ├── examples/              # Examples and test files
 │   ├── README.md

@@ -1,0 +1,1561 @@
+# Fixture of QA test REG-24: quoted values wrapped over several lines.
+# Written by PyYAML 6.0.4 (scripts/make_wrapped_quoted_fixture.py); do not
+# edit by hand. The same values three times: under w written at width 80,
+# under w40 at width 40, under f unwrapped. Each sentence is written 30 times
+# behind a filler prefix of 0 to 29 characters, so the wrap point slides
+# across it.
+w:
+  sq_00: 'Share of children''s households using ''improved'' sources (''basic'' or
+    ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_01: 'x Share of children''s households using ''improved'' sources (''basic''
+    or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_02: 'xx Share of children''s households using ''improved'' sources (''basic''
+    or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_03: 'xxx Share of children''s households using ''improved'' sources (''basic''
+    or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_04: 'xxxx Share of children''s households using ''improved'' sources (''basic''
+    or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_05: 'xxxxx Share of children''s households using ''improved'' sources (''basic''
+    or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_06: 'xxxxxx Share of children''s households using ''improved'' sources (''basic''
+    or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_07: 'xxxxxxx Share of children''s households using ''improved'' sources (''basic''
+    or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_08: 'xxxxxxxx Share of children''s households using ''improved'' sources (''basic''
+    or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_09: 'xxxxxxxxx Share of children''s households using ''improved'' sources (''basic''
+    or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_10: 'xxxxxxxxxx Share of children''s households using ''improved'' sources (''basic''
+    or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_11: 'xxxxxxxxxxx Share of children''s households using ''improved'' sources (''basic''
+    or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_12: 'xxxxxxxxxxxx Share of children''s households using ''improved'' sources
+    (''basic'' or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_13: 'xxxxxxxxxxxxx Share of children''s households using ''improved'' sources
+    (''basic'' or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_14: 'xxxxxxxxxxxxxx Share of children''s households using ''improved'' sources
+    (''basic'' or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_15: 'xxxxxxxxxxxxxxx Share of children''s households using ''improved'' sources
+    (''basic'' or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_16: 'xxxxxxxxxxxxxxxx Share of children''s households using ''improved'' sources
+    (''basic'' or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_17: 'xxxxxxxxxxxxxxxxx Share of children''s households using ''improved'' sources
+    (''basic'' or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_18: 'xxxxxxxxxxxxxxxxxx Share of children''s households using ''improved'' sources
+    (''basic'' or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_19: 'xxxxxxxxxxxxxxxxxxx Share of children''s households using ''improved'' sources
+    (''basic'' or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_20: 'xxxxxxxxxxxxxxxxxxxx Share of children''s households using ''improved''
+    sources (''basic'' or ''safely managed'') by the survey''s own ''definition'':
+    see note'
+  sq_21: 'xxxxxxxxxxxxxxxxxxxxx Share of children''s households using ''improved''
+    sources (''basic'' or ''safely managed'') by the survey''s own ''definition'':
+    see note'
+  sq_22: 'xxxxxxxxxxxxxxxxxxxxxx Share of children''s households using ''improved''
+    sources (''basic'' or ''safely managed'') by the survey''s own ''definition'':
+    see note'
+  sq_23: 'xxxxxxxxxxxxxxxxxxxxxxx Share of children''s households using ''improved''
+    sources (''basic'' or ''safely managed'') by the survey''s own ''definition'':
+    see note'
+  sq_24: 'xxxxxxxxxxxxxxxxxxxxxxxx Share of children''s households using ''improved''
+    sources (''basic'' or ''safely managed'') by the survey''s own ''definition'':
+    see note'
+  sq_25: 'xxxxxxxxxxxxxxxxxxxxxxxxx Share of children''s households using ''improved''
+    sources (''basic'' or ''safely managed'') by the survey''s own ''definition'':
+    see note'
+  sq_26: 'xxxxxxxxxxxxxxxxxxxxxxxxxx Share of children''s households using ''improved''
+    sources (''basic'' or ''safely managed'') by the survey''s own ''definition'':
+    see note'
+  sq_27: 'xxxxxxxxxxxxxxxxxxxxxxxxxxx Share of children''s households using ''improved''
+    sources (''basic'' or ''safely managed'') by the survey''s own ''definition'':
+    see note'
+  sq_28: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxx Share of children''s households using ''improved''
+    sources (''basic'' or ''safely managed'') by the survey''s own ''definition'':
+    see note'
+  sq_29: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxx Share of children''s households using ''improved''
+    sources (''basic'' or ''safely managed'') by the survey''s own ''definition'':
+    see note'
+  st_00: 'Value is one of: - none # hash - some key: value domains: - all # end note:
+    done and a few more words to pass the width'
+  st_01: 'x Value is one of: - none # hash - some key: value domains: - all # end
+    note: done and a few more words to pass the width'
+  st_02: 'xx Value is one of: - none # hash - some key: value domains: - all # end
+    note: done and a few more words to pass the width'
+  st_03: 'xxx Value is one of: - none # hash - some key: value domains: - all # end
+    note: done and a few more words to pass the width'
+  st_04: 'xxxx Value is one of: - none # hash - some key: value domains: - all # end
+    note: done and a few more words to pass the width'
+  st_05: 'xxxxx Value is one of: - none # hash - some key: value domains: - all #
+    end note: done and a few more words to pass the width'
+  st_06: 'xxxxxx Value is one of: - none # hash - some key: value domains: - all #
+    end note: done and a few more words to pass the width'
+  st_07: 'xxxxxxx Value is one of: - none # hash - some key: value domains: - all
+    # end note: done and a few more words to pass the width'
+  st_08: 'xxxxxxxx Value is one of: - none # hash - some key: value domains: - all
+    # end note: done and a few more words to pass the width'
+  st_09: 'xxxxxxxxx Value is one of: - none # hash - some key: value domains: - all
+    # end note: done and a few more words to pass the width'
+  st_10: 'xxxxxxxxxx Value is one of: - none # hash - some key: value domains: - all
+    # end note: done and a few more words to pass the width'
+  st_11: 'xxxxxxxxxxx Value is one of: - none # hash - some key: value domains: -
+    all # end note: done and a few more words to pass the width'
+  st_12: 'xxxxxxxxxxxx Value is one of: - none # hash - some key: value domains: -
+    all # end note: done and a few more words to pass the width'
+  st_13: 'xxxxxxxxxxxxx Value is one of: - none # hash - some key: value domains:
+    - all # end note: done and a few more words to pass the width'
+  st_14: 'xxxxxxxxxxxxxx Value is one of: - none # hash - some key: value domains:
+    - all # end note: done and a few more words to pass the width'
+  st_15: 'xxxxxxxxxxxxxxx Value is one of: - none # hash - some key: value domains:
+    - all # end note: done and a few more words to pass the width'
+  st_16: 'xxxxxxxxxxxxxxxx Value is one of: - none # hash - some key: value domains:
+    - all # end note: done and a few more words to pass the width'
+  st_17: 'xxxxxxxxxxxxxxxxx Value is one of: - none # hash - some key: value domains:
+    - all # end note: done and a few more words to pass the width'
+  st_18: 'xxxxxxxxxxxxxxxxxx Value is one of: - none # hash - some key: value domains:
+    - all # end note: done and a few more words to pass the width'
+  st_19: 'xxxxxxxxxxxxxxxxxxx Value is one of: - none # hash - some key: value domains:
+    - all # end note: done and a few more words to pass the width'
+  st_20: 'xxxxxxxxxxxxxxxxxxxx Value is one of: - none # hash - some key: value domains:
+    - all # end note: done and a few more words to pass the width'
+  st_21: 'xxxxxxxxxxxxxxxxxxxxx Value is one of: - none # hash - some key: value domains:
+    - all # end note: done and a few more words to pass the width'
+  st_22: 'xxxxxxxxxxxxxxxxxxxxxx Value is one of: - none # hash - some key: value
+    domains: - all # end note: done and a few more words to pass the width'
+  st_23: 'xxxxxxxxxxxxxxxxxxxxxxx Value is one of: - none # hash - some key: value
+    domains: - all # end note: done and a few more words to pass the width'
+  st_24: 'xxxxxxxxxxxxxxxxxxxxxxxx Value is one of: - none # hash - some key: value
+    domains: - all # end note: done and a few more words to pass the width'
+  st_25: 'xxxxxxxxxxxxxxxxxxxxxxxxx Value is one of: - none # hash - some key: value
+    domains: - all # end note: done and a few more words to pass the width'
+  st_26: 'xxxxxxxxxxxxxxxxxxxxxxxxxx Value is one of: - none # hash - some key: value
+    domains: - all # end note: done and a few more words to pass the width'
+  st_27: 'xxxxxxxxxxxxxxxxxxxxxxxxxxx Value is one of: - none # hash - some key: value
+    domains: - all # end note: done and a few more words to pass the width'
+  st_28: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxx Value is one of: - none # hash - some key:
+    value domains: - all # end note: done and a few more words to pass the width'
+  st_29: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxx Value is one of: - none # hash - some key:
+    value domains: - all # end note: done and a few more words to pass the width'
+  nl_00: 'First paragraph with a colon: here and more words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_01: 'x First paragraph with a colon: here and more words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_02: 'xx First paragraph with a colon: here and more words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_03: 'xxx First paragraph with a colon: here and more words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_04: 'xxxx First paragraph with a colon: here and more words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_05: 'xxxxx First paragraph with a colon: here and more words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_06: 'xxxxxx First paragraph with a colon: here and more words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_07: 'xxxxxxx First paragraph with a colon: here and more words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_08: 'xxxxxxxx First paragraph with a colon: here and more words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_09: 'xxxxxxxxx First paragraph with a colon: here and more words to pass the
+    width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_10: 'xxxxxxxxxx First paragraph with a colon: here and more words to pass the
+    width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_11: 'xxxxxxxxxxx First paragraph with a colon: here and more words to pass the
+    width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_12: 'xxxxxxxxxxxx First paragraph with a colon: here and more words to pass the
+    width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_13: 'xxxxxxxxxxxxx First paragraph with a colon: here and more words to pass
+    the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_14: 'xxxxxxxxxxxxxx First paragraph with a colon: here and more words to pass
+    the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_15: 'xxxxxxxxxxxxxxx First paragraph with a colon: here and more words to pass
+    the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_16: 'xxxxxxxxxxxxxxxx First paragraph with a colon: here and more words to pass
+    the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_17: 'xxxxxxxxxxxxxxxxx First paragraph with a colon: here and more words to pass
+    the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_18: 'xxxxxxxxxxxxxxxxxx First paragraph with a colon: here and more words to
+    pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_19: 'xxxxxxxxxxxxxxxxxxx First paragraph with a colon: here and more words to
+    pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_20: 'xxxxxxxxxxxxxxxxxxxx First paragraph with a colon: here and more words to
+    pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_21: 'xxxxxxxxxxxxxxxxxxxxx First paragraph with a colon: here and more words
+    to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_22: 'xxxxxxxxxxxxxxxxxxxxxx First paragraph with a colon: here and more words
+    to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_23: 'xxxxxxxxxxxxxxxxxxxxxxx First paragraph with a colon: here and more words
+    to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_24: 'xxxxxxxxxxxxxxxxxxxxxxxx First paragraph with a colon: here and more words
+    to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_25: 'xxxxxxxxxxxxxxxxxxxxxxxxx First paragraph with a colon: here and more words
+    to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_26: 'xxxxxxxxxxxxxxxxxxxxxxxxxx First paragraph with a colon: here and more words
+    to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_27: 'xxxxxxxxxxxxxxxxxxxxxxxxxxx First paragraph with a colon: here and more
+    words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_28: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxx First paragraph with a colon: here and more
+    words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_29: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxx First paragraph with a colon: here and more
+    words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  dq_00: "Percentage of the population using an improved facility that is not shared\
+    \ with other households (improved facilities include: flush or pour flush to piped\
+    \ systems)"
+  dq_01: "x Percentage of the population using an improved facility that is not shared\
+    \ with other households (improved facilities include: flush or pour flush to piped\
+    \ systems)"
+  dq_02: "xx Percentage of the population using an improved facility that is not shared\
+    \ with other households (improved facilities include: flush or pour flush to piped\
+    \ systems)"
+  dq_03: "xxx Percentage of the population using an improved facility that is not\
+    \ shared with other households (improved facilities include: flush or pour flush\
+    \ to piped systems)"
+  dq_04: "xxxx Percentage of the population using an improved facility that is not\
+    \ shared with other households (improved facilities include: flush or pour flush\
+    \ to piped systems)"
+  dq_05: "xxxxx Percentage of the population using an improved facility that is not\
+    \ shared with other households (improved facilities include: flush or pour flush\
+    \ to piped systems)"
+  dq_06: "xxxxxx Percentage of the population using an improved facility that is not\
+    \ shared with other households (improved facilities include: flush or pour flush\
+    \ to piped systems)"
+  dq_07: "xxxxxxx Percentage of the population using an improved facility that is\
+    \ not shared with other households (improved facilities include: flush or pour\
+    \ flush to piped systems)"
+  dq_08: "xxxxxxxx Percentage of the population using an improved facility that is\
+    \ not shared with other households (improved facilities include: flush or pour\
+    \ flush to piped systems)"
+  dq_09: "xxxxxxxxx Percentage of the population using an improved facility that is\
+    \ not shared with other households (improved facilities include: flush or pour\
+    \ flush to piped systems)"
+  dq_10: "xxxxxxxxxx Percentage of the population using an improved facility that\
+    \ is not shared with other households (improved facilities include: flush or pour\
+    \ flush to piped systems)"
+  dq_11: "xxxxxxxxxxx Percentage of the population using an improved facility that\
+    \ is not shared with other households (improved facilities include: flush or pour\
+    \ flush to piped systems)"
+  dq_12: "xxxxxxxxxxxx Percentage of the population using an improved facility that\
+    \ is not shared with other households (improved facilities include: flush or pour\
+    \ flush to piped systems)"
+  dq_13: "xxxxxxxxxxxxx Percentage of the population using an improved facility that\
+    \ is not shared with other households (improved facilities include: flush or pour\
+    \ flush to piped systems)"
+  dq_14: "xxxxxxxxxxxxxx Percentage of the population using an improved facility that\
+    \ is not shared with other households (improved facilities include: flush or pour\
+    \ flush to piped systems)"
+  dq_15: "xxxxxxxxxxxxxxx Percentage of the population using an improved facility\
+    \ that is not shared with other households (improved facilities include: flush\
+    \ or pour flush to piped systems)"
+  dq_16: "xxxxxxxxxxxxxxxx Percentage of the population using an improved facility\
+    \ that is not shared with other households (improved facilities include: flush\
+    \ or pour flush to piped systems)"
+  dq_17: "xxxxxxxxxxxxxxxxx Percentage of the population using an improved facility\
+    \ that is not shared with other households (improved facilities include: flush\
+    \ or pour flush to piped systems)"
+  dq_18: "xxxxxxxxxxxxxxxxxx Percentage of the population using an improved facility\
+    \ that is not shared with other households (improved facilities include: flush\
+    \ or pour flush to piped systems)"
+  dq_19: "xxxxxxxxxxxxxxxxxxx Percentage of the population using an improved facility\
+    \ that is not shared with other households (improved facilities include: flush\
+    \ or pour flush to piped systems)"
+  dq_20: "xxxxxxxxxxxxxxxxxxxx Percentage of the population using an improved facility\
+    \ that is not shared with other households (improved facilities include: flush\
+    \ or pour flush to piped systems)"
+  dq_21: "xxxxxxxxxxxxxxxxxxxxx Percentage of the population using an improved facility\
+    \ that is not shared with other households (improved facilities include: flush\
+    \ or pour flush to piped systems)"
+  dq_22: "xxxxxxxxxxxxxxxxxxxxxx Percentage of the population using an improved facility\
+    \ that is not shared with other households (improved facilities include: flush\
+    \ or pour flush to piped systems)"
+  dq_23: "xxxxxxxxxxxxxxxxxxxxxxx Percentage of the population using an improved facility\
+    \ that is not shared with other households (improved facilities include: flush\
+    \ or pour flush to piped systems)"
+  dq_24: "xxxxxxxxxxxxxxxxxxxxxxxx Percentage of the population using an improved\
+    \ facility that is not shared with other households (improved facilities include:\
+    \ flush or pour flush to piped systems)"
+  dq_25: "xxxxxxxxxxxxxxxxxxxxxxxxx Percentage of the population using an improved\
+    \ facility that is not shared with other households (improved facilities include:\
+    \ flush or pour flush to piped systems)"
+  dq_26: "xxxxxxxxxxxxxxxxxxxxxxxxxx Percentage of the population using an improved\
+    \ facility that is not shared with other households (improved facilities include:\
+    \ flush or pour flush to piped systems)"
+  dq_27: "xxxxxxxxxxxxxxxxxxxxxxxxxxx Percentage of the population using an improved\
+    \ facility that is not shared with other households (improved facilities include:\
+    \ flush or pour flush to piped systems)"
+  dq_28: "xxxxxxxxxxxxxxxxxxxxxxxxxxxx Percentage of the population using an improved\
+    \ facility that is not shared with other households (improved facilities include:\
+    \ flush or pour flush to piped systems)"
+  dq_29: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxx Percentage of the population using an improved\
+    \ facility that is not shared with other households (improved facilities include:\
+    \ flush or pour flush to piped systems)"
+  dqq_00: "Children in \"Area 3: protection\" and \"Area 4: learning\" who meet the\
+    \ \"minimum\" level: both, as filed under data\\in\\ and work\\out\\ on the server"
+  dqq_01: "x Children in \"Area 3: protection\" and \"Area 4: learning\" who meet\
+    \ the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\ on the\
+    \ server"
+  dqq_02: "xx Children in \"Area 3: protection\" and \"Area 4: learning\" who meet\
+    \ the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\ on the\
+    \ server"
+  dqq_03: "xxx Children in \"Area 3: protection\" and \"Area 4: learning\" who meet\
+    \ the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\ on the\
+    \ server"
+  dqq_04: "xxxx Children in \"Area 3: protection\" and \"Area 4: learning\" who meet\
+    \ the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\ on the\
+    \ server"
+  dqq_05: "xxxxx Children in \"Area 3: protection\" and \"Area 4: learning\" who meet\
+    \ the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\ on the\
+    \ server"
+  dqq_06: "xxxxxx Children in \"Area 3: protection\" and \"Area 4: learning\" who\
+    \ meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\\
+    \ on the server"
+  dqq_07: "xxxxxxx Children in \"Area 3: protection\" and \"Area 4: learning\" who\
+    \ meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\\
+    \ on the server"
+  dqq_08: "xxxxxxxx Children in \"Area 3: protection\" and \"Area 4: learning\" who\
+    \ meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\\
+    \ on the server"
+  dqq_09: "xxxxxxxxx Children in \"Area 3: protection\" and \"Area 4: learning\" who\
+    \ meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\\
+    \ on the server"
+  dqq_10: "xxxxxxxxxx Children in \"Area 3: protection\" and \"Area 4: learning\"\
+    \ who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\\
+    \ on the server"
+  dqq_11: "xxxxxxxxxxx Children in \"Area 3: protection\" and \"Area 4: learning\"\
+    \ who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\\
+    \ on the server"
+  dqq_12: "xxxxxxxxxxxx Children in \"Area 3: protection\" and \"Area 4: learning\"\
+    \ who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\\
+    \ on the server"
+  dqq_13: "xxxxxxxxxxxxx Children in \"Area 3: protection\" and \"Area 4: learning\"\
+    \ who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\\
+    \ on the server"
+  dqq_14: "xxxxxxxxxxxxxx Children in \"Area 3: protection\" and \"Area 4: learning\"\
+    \ who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\\
+    \ on the server"
+  dqq_15: "xxxxxxxxxxxxxxx Children in \"Area 3: protection\" and \"Area 4: learning\"\
+    \ who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\\
+    \ on the server"
+  dqq_16: "xxxxxxxxxxxxxxxx Children in \"Area 3: protection\" and \"Area 4: learning\"\
+    \ who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\\
+    \ on the server"
+  dqq_17: "xxxxxxxxxxxxxxxxx Children in \"Area 3: protection\" and \"Area 4: learning\"\
+    \ who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\\
+    \ on the server"
+  dqq_18: "xxxxxxxxxxxxxxxxxx Children in \"Area 3: protection\" and \"Area 4: learning\"\
+    \ who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\\
+    \ on the server"
+  dqq_19: "xxxxxxxxxxxxxxxxxxx Children in \"Area 3: protection\" and \"Area 4: learning\"\
+    \ who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\\
+    \ on the server"
+  dqq_20: "xxxxxxxxxxxxxxxxxxxx Children in \"Area 3: protection\" and \"Area 4: learning\"\
+    \ who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\\
+    \ on the server"
+  dqq_21: "xxxxxxxxxxxxxxxxxxxxx Children in \"Area 3: protection\" and \"Area 4:\
+    \ learning\" who meet the \"minimum\" level: both, as filed under data\\in\\ and\
+    \ work\\out\\ on the server"
+  dqq_22: "xxxxxxxxxxxxxxxxxxxxxx Children in \"Area 3: protection\" and \"Area 4:\
+    \ learning\" who meet the \"minimum\" level: both, as filed under data\\in\\ and\
+    \ work\\out\\ on the server"
+  dqq_23: "xxxxxxxxxxxxxxxxxxxxxxx Children in \"Area 3: protection\" and \"Area 4:\
+    \ learning\" who meet the \"minimum\" level: both, as filed under data\\in\\ and\
+    \ work\\out\\ on the server"
+  dqq_24: "xxxxxxxxxxxxxxxxxxxxxxxx Children in \"Area 3: protection\" and \"Area\
+    \ 4: learning\" who meet the \"minimum\" level: both, as filed under data\\in\\\
+    \ and work\\out\\ on the server"
+  dqq_25: "xxxxxxxxxxxxxxxxxxxxxxxxx Children in \"Area 3: protection\" and \"Area\
+    \ 4: learning\" who meet the \"minimum\" level: both, as filed under data\\in\\\
+    \ and work\\out\\ on the server"
+  dqq_26: "xxxxxxxxxxxxxxxxxxxxxxxxxx Children in \"Area 3: protection\" and \"Area\
+    \ 4: learning\" who meet the \"minimum\" level: both, as filed under data\\in\\\
+    \ and work\\out\\ on the server"
+  dqq_27: "xxxxxxxxxxxxxxxxxxxxxxxxxxx Children in \"Area 3: protection\" and \"Area\
+    \ 4: learning\" who meet the \"minimum\" level: both, as filed under data\\in\\\
+    \ and work\\out\\ on the server"
+  dqq_28: "xxxxxxxxxxxxxxxxxxxxxxxxxxxx Children in \"Area 3: protection\" and \"\
+    Area 4: learning\" who meet the \"minimum\" level: both, as filed under data\\\
+    in\\ and work\\out\\ on the server"
+  dqq_29: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxx Children in \"Area 3: protection\" and \"\
+    Area 4: learning\" who meet the \"minimum\" level: both, as filed under data\\\
+    in\\ and work\\out\\ on the server"
+  ue_00: "Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul, fin\
+    \ du primaire (d\xE9finition: voir la note)"
+  ue_01: "x Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul, fin\
+    \ du primaire (d\xE9finition: voir la note)"
+  ue_02: "xx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul, fin\
+    \ du primaire (d\xE9finition: voir la note)"
+  ue_03: "xxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul,\
+    \ fin du primaire (d\xE9finition: voir la note)"
+  ue_04: "xxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul,\
+    \ fin du primaire (d\xE9finition: voir la note)"
+  ue_05: "xxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul,\
+    \ fin du primaire (d\xE9finition: voir la note)"
+  ue_06: "xxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul,\
+    \ fin du primaire (d\xE9finition: voir la note)"
+  ue_07: "xxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul,\
+    \ fin du primaire (d\xE9finition: voir la note)"
+  ue_08: "xxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul,\
+    \ fin du primaire (d\xE9finition: voir la note)"
+  ue_09: "xxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul,\
+    \ fin du primaire (d\xE9finition: voir la note)"
+  ue_10: "xxxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul,\
+    \ fin du primaire (d\xE9finition: voir la note)"
+  ue_11: "xxxxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et\
+    \ calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_12: "xxxxxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et\
+    \ calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_13: "xxxxxxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et\
+    \ calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_14: "xxxxxxxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture\
+    \ et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_15: "xxxxxxxxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture\
+    \ et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_16: "xxxxxxxxxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture\
+    \ et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_17: "xxxxxxxxxxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture\
+    \ et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_18: "xxxxxxxxxxxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture\
+    \ et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_19: "xxxxxxxxxxxxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture\
+    \ et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_20: "xxxxxxxxxxxxxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture\
+    \ et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_21: "xxxxxxxxxxxxxxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture\
+    \ et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_22: "xxxxxxxxxxxxxxxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum:\
+    \ lecture et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_23: "xxxxxxxxxxxxxxxxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum:\
+    \ lecture et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_24: "xxxxxxxxxxxxxxxxxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum:\
+    \ lecture et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_25: "xxxxxxxxxxxxxxxxxxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum:\
+    \ lecture et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_26: "xxxxxxxxxxxxxxxxxxxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum:\
+    \ lecture et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_27: "xxxxxxxxxxxxxxxxxxxxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum:\
+    \ lecture et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_28: "xxxxxxxxxxxxxxxxxxxxxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum:\
+    \ lecture et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_29: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum:\
+    \ lecture et calcul, fin du primaire (d\xE9finition: voir la note)"
+w40:
+  sq_00: 'Share of children''s households
+    using ''improved'' sources (''basic''
+    or ''safely managed'') by the survey''s
+    own ''definition'': see note'
+  sq_01: 'x Share of children''s households
+    using ''improved'' sources (''basic''
+    or ''safely managed'') by the survey''s
+    own ''definition'': see note'
+  sq_02: 'xx Share of children''s households
+    using ''improved'' sources (''basic''
+    or ''safely managed'') by the survey''s
+    own ''definition'': see note'
+  sq_03: 'xxx Share of children''s households
+    using ''improved'' sources (''basic''
+    or ''safely managed'') by the survey''s
+    own ''definition'': see note'
+  sq_04: 'xxxx Share of children''s households
+    using ''improved'' sources (''basic''
+    or ''safely managed'') by the survey''s
+    own ''definition'': see note'
+  sq_05: 'xxxxx Share of children''s households
+    using ''improved'' sources (''basic''
+    or ''safely managed'') by the survey''s
+    own ''definition'': see note'
+  sq_06: 'xxxxxx Share of children''s households
+    using ''improved'' sources (''basic''
+    or ''safely managed'') by the survey''s
+    own ''definition'': see note'
+  sq_07: 'xxxxxxx Share of children''s households
+    using ''improved'' sources (''basic''
+    or ''safely managed'') by the survey''s
+    own ''definition'': see note'
+  sq_08: 'xxxxxxxx Share of children''s households
+    using ''improved'' sources (''basic''
+    or ''safely managed'') by the survey''s
+    own ''definition'': see note'
+  sq_09: 'xxxxxxxxx Share of children''s households
+    using ''improved'' sources (''basic''
+    or ''safely managed'') by the survey''s
+    own ''definition'': see note'
+  sq_10: 'xxxxxxxxxx Share of children''s
+    households using ''improved'' sources
+    (''basic'' or ''safely managed'') by the
+    survey''s own ''definition'': see note'
+  sq_11: 'xxxxxxxxxxx Share of children''s
+    households using ''improved'' sources
+    (''basic'' or ''safely managed'') by the
+    survey''s own ''definition'': see note'
+  sq_12: 'xxxxxxxxxxxx Share of children''s
+    households using ''improved'' sources
+    (''basic'' or ''safely managed'') by the
+    survey''s own ''definition'': see note'
+  sq_13: 'xxxxxxxxxxxxx Share of children''s
+    households using ''improved'' sources
+    (''basic'' or ''safely managed'') by the
+    survey''s own ''definition'': see note'
+  sq_14: 'xxxxxxxxxxxxxx Share of children''s
+    households using ''improved'' sources
+    (''basic'' or ''safely managed'') by the
+    survey''s own ''definition'': see note'
+  sq_15: 'xxxxxxxxxxxxxxx Share of children''s
+    households using ''improved'' sources
+    (''basic'' or ''safely managed'') by the
+    survey''s own ''definition'': see note'
+  sq_16: 'xxxxxxxxxxxxxxxx Share of children''s
+    households using ''improved'' sources
+    (''basic'' or ''safely managed'') by the
+    survey''s own ''definition'': see note'
+  sq_17: 'xxxxxxxxxxxxxxxxx Share of children''s
+    households using ''improved'' sources
+    (''basic'' or ''safely managed'') by the
+    survey''s own ''definition'': see note'
+  sq_18: 'xxxxxxxxxxxxxxxxxx Share of children''s
+    households using ''improved'' sources
+    (''basic'' or ''safely managed'') by the
+    survey''s own ''definition'': see note'
+  sq_19: 'xxxxxxxxxxxxxxxxxxx Share of children''s
+    households using ''improved'' sources
+    (''basic'' or ''safely managed'') by the
+    survey''s own ''definition'': see note'
+  sq_20: 'xxxxxxxxxxxxxxxxxxxx Share of children''s
+    households using ''improved'' sources
+    (''basic'' or ''safely managed'') by the
+    survey''s own ''definition'': see note'
+  sq_21: 'xxxxxxxxxxxxxxxxxxxxx Share of children''s
+    households using ''improved'' sources
+    (''basic'' or ''safely managed'') by the
+    survey''s own ''definition'': see note'
+  sq_22: 'xxxxxxxxxxxxxxxxxxxxxx Share of
+    children''s households using ''improved''
+    sources (''basic'' or ''safely managed'')
+    by the survey''s own ''definition'': see
+    note'
+  sq_23: 'xxxxxxxxxxxxxxxxxxxxxxx Share of
+    children''s households using ''improved''
+    sources (''basic'' or ''safely managed'')
+    by the survey''s own ''definition'': see
+    note'
+  sq_24: 'xxxxxxxxxxxxxxxxxxxxxxxx Share of
+    children''s households using ''improved''
+    sources (''basic'' or ''safely managed'')
+    by the survey''s own ''definition'': see
+    note'
+  sq_25: 'xxxxxxxxxxxxxxxxxxxxxxxxx Share
+    of children''s households using ''improved''
+    sources (''basic'' or ''safely managed'')
+    by the survey''s own ''definition'': see
+    note'
+  sq_26: 'xxxxxxxxxxxxxxxxxxxxxxxxxx Share
+    of children''s households using ''improved''
+    sources (''basic'' or ''safely managed'')
+    by the survey''s own ''definition'': see
+    note'
+  sq_27: 'xxxxxxxxxxxxxxxxxxxxxxxxxxx Share
+    of children''s households using ''improved''
+    sources (''basic'' or ''safely managed'')
+    by the survey''s own ''definition'': see
+    note'
+  sq_28: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxx Share
+    of children''s households using ''improved''
+    sources (''basic'' or ''safely managed'')
+    by the survey''s own ''definition'': see
+    note'
+  sq_29: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxx Share
+    of children''s households using ''improved''
+    sources (''basic'' or ''safely managed'')
+    by the survey''s own ''definition'': see
+    note'
+  st_00: 'Value is one of: - none # hash -
+    some key: value domains: - all # end note:
+    done and a few more words to pass the
+    width'
+  st_01: 'x Value is one of: - none # hash
+    - some key: value domains: - all # end
+    note: done and a few more words to pass
+    the width'
+  st_02: 'xx Value is one of: - none # hash
+    - some key: value domains: - all # end
+    note: done and a few more words to pass
+    the width'
+  st_03: 'xxx Value is one of: - none # hash
+    - some key: value domains: - all # end
+    note: done and a few more words to pass
+    the width'
+  st_04: 'xxxx Value is one of: - none # hash
+    - some key: value domains: - all # end
+    note: done and a few more words to pass
+    the width'
+  st_05: 'xxxxx Value is one of: - none #
+    hash - some key: value domains: - all
+    # end note: done and a few more words
+    to pass the width'
+  st_06: 'xxxxxx Value is one of: - none #
+    hash - some key: value domains: - all
+    # end note: done and a few more words
+    to pass the width'
+  st_07: 'xxxxxxx Value is one of: - none
+    # hash - some key: value domains: - all
+    # end note: done and a few more words
+    to pass the width'
+  st_08: 'xxxxxxxx Value is one of: - none
+    # hash - some key: value domains: - all
+    # end note: done and a few more words
+    to pass the width'
+  st_09: 'xxxxxxxxx Value is one of: - none
+    # hash - some key: value domains: - all
+    # end note: done and a few more words
+    to pass the width'
+  st_10: 'xxxxxxxxxx Value is one of: - none
+    # hash - some key: value domains: - all
+    # end note: done and a few more words
+    to pass the width'
+  st_11: 'xxxxxxxxxxx Value is one of: - none
+    # hash - some key: value domains: - all
+    # end note: done and a few more words
+    to pass the width'
+  st_12: 'xxxxxxxxxxxx Value is one of: -
+    none # hash - some key: value domains:
+    - all # end note: done and a few more
+    words to pass the width'
+  st_13: 'xxxxxxxxxxxxx Value is one of: -
+    none # hash - some key: value domains:
+    - all # end note: done and a few more
+    words to pass the width'
+  st_14: 'xxxxxxxxxxxxxx Value is one of:
+    - none # hash - some key: value domains:
+    - all # end note: done and a few more
+    words to pass the width'
+  st_15: 'xxxxxxxxxxxxxxx Value is one of:
+    - none # hash - some key: value domains:
+    - all # end note: done and a few more
+    words to pass the width'
+  st_16: 'xxxxxxxxxxxxxxxx Value is one of:
+    - none # hash - some key: value domains:
+    - all # end note: done and a few more
+    words to pass the width'
+  st_17: 'xxxxxxxxxxxxxxxxx Value is one of:
+    - none # hash - some key: value domains:
+    - all # end note: done and a few more
+    words to pass the width'
+  st_18: 'xxxxxxxxxxxxxxxxxx Value is one
+    of: - none # hash - some key: value domains:
+    - all # end note: done and a few more
+    words to pass the width'
+  st_19: 'xxxxxxxxxxxxxxxxxxx Value is one
+    of: - none # hash - some key: value domains:
+    - all # end note: done and a few more
+    words to pass the width'
+  st_20: 'xxxxxxxxxxxxxxxxxxxx Value is one
+    of: - none # hash - some key: value domains:
+    - all # end note: done and a few more
+    words to pass the width'
+  st_21: 'xxxxxxxxxxxxxxxxxxxxx Value is one
+    of: - none # hash - some key: value domains:
+    - all # end note: done and a few more
+    words to pass the width'
+  st_22: 'xxxxxxxxxxxxxxxxxxxxxx Value is
+    one of: - none # hash - some key: value
+    domains: - all # end note: done and a
+    few more words to pass the width'
+  st_23: 'xxxxxxxxxxxxxxxxxxxxxxx Value is
+    one of: - none # hash - some key: value
+    domains: - all # end note: done and a
+    few more words to pass the width'
+  st_24: 'xxxxxxxxxxxxxxxxxxxxxxxx Value is
+    one of: - none # hash - some key: value
+    domains: - all # end note: done and a
+    few more words to pass the width'
+  st_25: 'xxxxxxxxxxxxxxxxxxxxxxxxx Value
+    is one of: - none # hash - some key: value
+    domains: - all # end note: done and a
+    few more words to pass the width'
+  st_26: 'xxxxxxxxxxxxxxxxxxxxxxxxxx Value
+    is one of: - none # hash - some key: value
+    domains: - all # end note: done and a
+    few more words to pass the width'
+  st_27: 'xxxxxxxxxxxxxxxxxxxxxxxxxxx Value
+    is one of: - none # hash - some key: value
+    domains: - all # end note: done and a
+    few more words to pass the width'
+  st_28: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxx Value
+    is one of: - none # hash - some key: value
+    domains: - all # end note: done and a
+    few more words to pass the width'
+  st_29: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxx Value
+    is one of: - none # hash - some key: value
+    domains: - all # end note: done and a
+    few more words to pass the width'
+  nl_00: 'First paragraph with a colon: here
+    and more words to pass the width
+
+    Second paragraph: also long enough to
+    be wrapped at eighty columns'
+  nl_01: 'x First paragraph with a colon:
+    here and more words to pass the width
+
+    Second paragraph: also long enough to
+    be wrapped at eighty columns'
+  nl_02: 'xx First paragraph with a colon:
+    here and more words to pass the width
+
+    Second paragraph: also long enough to
+    be wrapped at eighty columns'
+  nl_03: 'xxx First paragraph with a colon:
+    here and more words to pass the width
+
+    Second paragraph: also long enough to
+    be wrapped at eighty columns'
+  nl_04: 'xxxx First paragraph with a colon:
+    here and more words to pass the width
+
+    Second paragraph: also long enough to
+    be wrapped at eighty columns'
+  nl_05: 'xxxxx First paragraph with a colon:
+    here and more words to pass the width
+
+    Second paragraph: also long enough to
+    be wrapped at eighty columns'
+  nl_06: 'xxxxxx First paragraph with a colon:
+    here and more words to pass the width
+
+    Second paragraph: also long enough to
+    be wrapped at eighty columns'
+  nl_07: 'xxxxxxx First paragraph with a colon:
+    here and more words to pass the width
+
+    Second paragraph: also long enough to
+    be wrapped at eighty columns'
+  nl_08: 'xxxxxxxx First paragraph with a
+    colon: here and more words to pass the
+    width
+
+    Second paragraph: also long enough to
+    be wrapped at eighty columns'
+  nl_09: 'xxxxxxxxx First paragraph with a
+    colon: here and more words to pass the
+    width
+
+    Second paragraph: also long enough to
+    be wrapped at eighty columns'
+  nl_10: 'xxxxxxxxxx First paragraph with
+    a colon: here and more words to pass the
+    width
+
+    Second paragraph: also long enough to
+    be wrapped at eighty columns'
+  nl_11: 'xxxxxxxxxxx First paragraph with
+    a colon: here and more words to pass the
+    width
+
+    Second paragraph: also long enough to
+    be wrapped at eighty columns'
+  nl_12: 'xxxxxxxxxxxx First paragraph with
+    a colon: here and more words to pass the
+    width
+
+    Second paragraph: also long enough to
+    be wrapped at eighty columns'
+  nl_13: 'xxxxxxxxxxxxx First paragraph with
+    a colon: here and more words to pass the
+    width
+
+    Second paragraph: also long enough to
+    be wrapped at eighty columns'
+  nl_14: 'xxxxxxxxxxxxxx First paragraph with
+    a colon: here and more words to pass the
+    width
+
+    Second paragraph: also long enough to
+    be wrapped at eighty columns'
+  nl_15: 'xxxxxxxxxxxxxxx First paragraph
+    with a colon: here and more words to pass
+    the width
+
+    Second paragraph: also long enough to
+    be wrapped at eighty columns'
+  nl_16: 'xxxxxxxxxxxxxxxx First paragraph
+    with a colon: here and more words to pass
+    the width
+
+    Second paragraph: also long enough to
+    be wrapped at eighty columns'
+  nl_17: 'xxxxxxxxxxxxxxxxx First paragraph
+    with a colon: here and more words to pass
+    the width
+
+    Second paragraph: also long enough to
+    be wrapped at eighty columns'
+  nl_18: 'xxxxxxxxxxxxxxxxxx First paragraph
+    with a colon: here and more words to pass
+    the width
+
+    Second paragraph: also long enough to
+    be wrapped at eighty columns'
+  nl_19: 'xxxxxxxxxxxxxxxxxxx First paragraph
+    with a colon: here and more words to pass
+    the width
+
+    Second paragraph: also long enough to
+    be wrapped at eighty columns'
+  nl_20: 'xxxxxxxxxxxxxxxxxxxx First paragraph
+    with a colon: here and more words to pass
+    the width
+
+    Second paragraph: also long enough to
+    be wrapped at eighty columns'
+  nl_21: 'xxxxxxxxxxxxxxxxxxxxx First paragraph
+    with a colon: here and more words to pass
+    the width
+
+    Second paragraph: also long enough to
+    be wrapped at eighty columns'
+  nl_22: 'xxxxxxxxxxxxxxxxxxxxxx First paragraph
+    with a colon: here and more words to pass
+    the width
+
+    Second paragraph: also long enough to
+    be wrapped at eighty columns'
+  nl_23: 'xxxxxxxxxxxxxxxxxxxxxxx First paragraph
+    with a colon: here and more words to pass
+    the width
+
+    Second paragraph: also long enough to
+    be wrapped at eighty columns'
+  nl_24: 'xxxxxxxxxxxxxxxxxxxxxxxx First paragraph
+    with a colon: here and more words to pass
+    the width
+
+    Second paragraph: also long enough to
+    be wrapped at eighty columns'
+  nl_25: 'xxxxxxxxxxxxxxxxxxxxxxxxx First
+    paragraph with a colon: here and more
+    words to pass the width
+
+    Second paragraph: also long enough to
+    be wrapped at eighty columns'
+  nl_26: 'xxxxxxxxxxxxxxxxxxxxxxxxxx First
+    paragraph with a colon: here and more
+    words to pass the width
+
+    Second paragraph: also long enough to
+    be wrapped at eighty columns'
+  nl_27: 'xxxxxxxxxxxxxxxxxxxxxxxxxxx First
+    paragraph with a colon: here and more
+    words to pass the width
+
+    Second paragraph: also long enough to
+    be wrapped at eighty columns'
+  nl_28: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxx First
+    paragraph with a colon: here and more
+    words to pass the width
+
+    Second paragraph: also long enough to
+    be wrapped at eighty columns'
+  nl_29: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxx First
+    paragraph with a colon: here and more
+    words to pass the width
+
+    Second paragraph: also long enough to
+    be wrapped at eighty columns'
+  dq_00: "Percentage of the population using\
+    \ an improved facility that is not shared\
+    \ with other households (improved facilities\
+    \ include: flush or pour flush to piped\
+    \ systems)"
+  dq_01: "x Percentage of the population using\
+    \ an improved facility that is not shared\
+    \ with other households (improved facilities\
+    \ include: flush or pour flush to piped\
+    \ systems)"
+  dq_02: "xx Percentage of the population\
+    \ using an improved facility that is not\
+    \ shared with other households (improved\
+    \ facilities include: flush or pour flush\
+    \ to piped systems)"
+  dq_03: "xxx Percentage of the population\
+    \ using an improved facility that is not\
+    \ shared with other households (improved\
+    \ facilities include: flush or pour flush\
+    \ to piped systems)"
+  dq_04: "xxxx Percentage of the population\
+    \ using an improved facility that is not\
+    \ shared with other households (improved\
+    \ facilities include: flush or pour flush\
+    \ to piped systems)"
+  dq_05: "xxxxx Percentage of the population\
+    \ using an improved facility that is not\
+    \ shared with other households (improved\
+    \ facilities include: flush or pour flush\
+    \ to piped systems)"
+  dq_06: "xxxxxx Percentage of the population\
+    \ using an improved facility that is not\
+    \ shared with other households (improved\
+    \ facilities include: flush or pour flush\
+    \ to piped systems)"
+  dq_07: "xxxxxxx Percentage of the population\
+    \ using an improved facility that is not\
+    \ shared with other households (improved\
+    \ facilities include: flush or pour flush\
+    \ to piped systems)"
+  dq_08: "xxxxxxxx Percentage of the population\
+    \ using an improved facility that is not\
+    \ shared with other households (improved\
+    \ facilities include: flush or pour flush\
+    \ to piped systems)"
+  dq_09: "xxxxxxxxx Percentage of the population\
+    \ using an improved facility that is not\
+    \ shared with other households (improved\
+    \ facilities include: flush or pour flush\
+    \ to piped systems)"
+  dq_10: "xxxxxxxxxx Percentage of the population\
+    \ using an improved facility that is not\
+    \ shared with other households (improved\
+    \ facilities include: flush or pour flush\
+    \ to piped systems)"
+  dq_11: "xxxxxxxxxxx Percentage of the population\
+    \ using an improved facility that is not\
+    \ shared with other households (improved\
+    \ facilities include: flush or pour flush\
+    \ to piped systems)"
+  dq_12: "xxxxxxxxxxxx Percentage of the population\
+    \ using an improved facility that is not\
+    \ shared with other households (improved\
+    \ facilities include: flush or pour flush\
+    \ to piped systems)"
+  dq_13: "xxxxxxxxxxxxx Percentage of the\
+    \ population using an improved facility\
+    \ that is not shared with other households\
+    \ (improved facilities include: flush\
+    \ or pour flush to piped systems)"
+  dq_14: "xxxxxxxxxxxxxx Percentage of the\
+    \ population using an improved facility\
+    \ that is not shared with other households\
+    \ (improved facilities include: flush\
+    \ or pour flush to piped systems)"
+  dq_15: "xxxxxxxxxxxxxxx Percentage of the\
+    \ population using an improved facility\
+    \ that is not shared with other households\
+    \ (improved facilities include: flush\
+    \ or pour flush to piped systems)"
+  dq_16: "xxxxxxxxxxxxxxxx Percentage of the\
+    \ population using an improved facility\
+    \ that is not shared with other households\
+    \ (improved facilities include: flush\
+    \ or pour flush to piped systems)"
+  dq_17: "xxxxxxxxxxxxxxxxx Percentage of\
+    \ the population using an improved facility\
+    \ that is not shared with other households\
+    \ (improved facilities include: flush\
+    \ or pour flush to piped systems)"
+  dq_18: "xxxxxxxxxxxxxxxxxx Percentage of\
+    \ the population using an improved facility\
+    \ that is not shared with other households\
+    \ (improved facilities include: flush\
+    \ or pour flush to piped systems)"
+  dq_19: "xxxxxxxxxxxxxxxxxxx Percentage of\
+    \ the population using an improved facility\
+    \ that is not shared with other households\
+    \ (improved facilities include: flush\
+    \ or pour flush to piped systems)"
+  dq_20: "xxxxxxxxxxxxxxxxxxxx Percentage\
+    \ of the population using an improved\
+    \ facility that is not shared with other\
+    \ households (improved facilities include:\
+    \ flush or pour flush to piped systems)"
+  dq_21: "xxxxxxxxxxxxxxxxxxxxx Percentage\
+    \ of the population using an improved\
+    \ facility that is not shared with other\
+    \ households (improved facilities include:\
+    \ flush or pour flush to piped systems)"
+  dq_22: "xxxxxxxxxxxxxxxxxxxxxx Percentage\
+    \ of the population using an improved\
+    \ facility that is not shared with other\
+    \ households (improved facilities include:\
+    \ flush or pour flush to piped systems)"
+  dq_23: "xxxxxxxxxxxxxxxxxxxxxxx Percentage\
+    \ of the population using an improved\
+    \ facility that is not shared with other\
+    \ households (improved facilities include:\
+    \ flush or pour flush to piped systems)"
+  dq_24: "xxxxxxxxxxxxxxxxxxxxxxxx Percentage\
+    \ of the population using an improved\
+    \ facility that is not shared with other\
+    \ households (improved facilities include:\
+    \ flush or pour flush to piped systems)"
+  dq_25: "xxxxxxxxxxxxxxxxxxxxxxxxx Percentage\
+    \ of the population using an improved\
+    \ facility that is not shared with other\
+    \ households (improved facilities include:\
+    \ flush or pour flush to piped systems)"
+  dq_26: "xxxxxxxxxxxxxxxxxxxxxxxxxx Percentage\
+    \ of the population using an improved\
+    \ facility that is not shared with other\
+    \ households (improved facilities include:\
+    \ flush or pour flush to piped systems)"
+  dq_27: "xxxxxxxxxxxxxxxxxxxxxxxxxxx Percentage\
+    \ of the population using an improved\
+    \ facility that is not shared with other\
+    \ households (improved facilities include:\
+    \ flush or pour flush to piped systems)"
+  dq_28: "xxxxxxxxxxxxxxxxxxxxxxxxxxxx Percentage\
+    \ of the population using an improved\
+    \ facility that is not shared with other\
+    \ households (improved facilities include:\
+    \ flush or pour flush to piped systems)"
+  dq_29: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxx Percentage\
+    \ of the population using an improved\
+    \ facility that is not shared with other\
+    \ households (improved facilities include:\
+    \ flush or pour flush to piped systems)"
+  dqq_00: "Children in \"Area 3: protection\"\
+    \ and \"Area 4: learning\" who meet the\
+    \ \"minimum\" level: both, as filed under\
+    \ data\\in\\ and work\\out\\ on the server"
+  dqq_01: "x Children in \"Area 3: protection\"\
+    \ and \"Area 4: learning\" who meet the\
+    \ \"minimum\" level: both, as filed under\
+    \ data\\in\\ and work\\out\\ on the server"
+  dqq_02: "xx Children in \"Area 3: protection\"\
+    \ and \"Area 4: learning\" who meet the\
+    \ \"minimum\" level: both, as filed under\
+    \ data\\in\\ and work\\out\\ on the server"
+  dqq_03: "xxx Children in \"Area 3: protection\"\
+    \ and \"Area 4: learning\" who meet the\
+    \ \"minimum\" level: both, as filed under\
+    \ data\\in\\ and work\\out\\ on the server"
+  dqq_04: "xxxx Children in \"Area 3: protection\"\
+    \ and \"Area 4: learning\" who meet the\
+    \ \"minimum\" level: both, as filed under\
+    \ data\\in\\ and work\\out\\ on the server"
+  dqq_05: "xxxxx Children in \"Area 3: protection\"\
+    \ and \"Area 4: learning\" who meet the\
+    \ \"minimum\" level: both, as filed under\
+    \ data\\in\\ and work\\out\\ on the server"
+  dqq_06: "xxxxxx Children in \"Area 3: protection\"\
+    \ and \"Area 4: learning\" who meet the\
+    \ \"minimum\" level: both, as filed under\
+    \ data\\in\\ and work\\out\\ on the server"
+  dqq_07: "xxxxxxx Children in \"Area 3: protection\"\
+    \ and \"Area 4: learning\" who meet the\
+    \ \"minimum\" level: both, as filed under\
+    \ data\\in\\ and work\\out\\ on the server"
+  dqq_08: "xxxxxxxx Children in \"Area 3:\
+    \ protection\" and \"Area 4: learning\"\
+    \ who meet the \"minimum\" level: both,\
+    \ as filed under data\\in\\ and work\\\
+    out\\ on the server"
+  dqq_09: "xxxxxxxxx Children in \"Area 3:\
+    \ protection\" and \"Area 4: learning\"\
+    \ who meet the \"minimum\" level: both,\
+    \ as filed under data\\in\\ and work\\\
+    out\\ on the server"
+  dqq_10: "xxxxxxxxxx Children in \"Area 3:\
+    \ protection\" and \"Area 4: learning\"\
+    \ who meet the \"minimum\" level: both,\
+    \ as filed under data\\in\\ and work\\\
+    out\\ on the server"
+  dqq_11: "xxxxxxxxxxx Children in \"Area\
+    \ 3: protection\" and \"Area 4: learning\"\
+    \ who meet the \"minimum\" level: both,\
+    \ as filed under data\\in\\ and work\\\
+    out\\ on the server"
+  dqq_12: "xxxxxxxxxxxx Children in \"Area\
+    \ 3: protection\" and \"Area 4: learning\"\
+    \ who meet the \"minimum\" level: both,\
+    \ as filed under data\\in\\ and work\\\
+    out\\ on the server"
+  dqq_13: "xxxxxxxxxxxxx Children in \"Area\
+    \ 3: protection\" and \"Area 4: learning\"\
+    \ who meet the \"minimum\" level: both,\
+    \ as filed under data\\in\\ and work\\\
+    out\\ on the server"
+  dqq_14: "xxxxxxxxxxxxxx Children in \"Area\
+    \ 3: protection\" and \"Area 4: learning\"\
+    \ who meet the \"minimum\" level: both,\
+    \ as filed under data\\in\\ and work\\\
+    out\\ on the server"
+  dqq_15: "xxxxxxxxxxxxxxx Children in \"\
+    Area 3: protection\" and \"Area 4: learning\"\
+    \ who meet the \"minimum\" level: both,\
+    \ as filed under data\\in\\ and work\\\
+    out\\ on the server"
+  dqq_16: "xxxxxxxxxxxxxxxx Children in \"\
+    Area 3: protection\" and \"Area 4: learning\"\
+    \ who meet the \"minimum\" level: both,\
+    \ as filed under data\\in\\ and work\\\
+    out\\ on the server"
+  dqq_17: "xxxxxxxxxxxxxxxxx Children in \"\
+    Area 3: protection\" and \"Area 4: learning\"\
+    \ who meet the \"minimum\" level: both,\
+    \ as filed under data\\in\\ and work\\\
+    out\\ on the server"
+  dqq_18: "xxxxxxxxxxxxxxxxxx Children in\
+    \ \"Area 3: protection\" and \"Area 4:\
+    \ learning\" who meet the \"minimum\"\
+    \ level: both, as filed under data\\in\\\
+    \ and work\\out\\ on the server"
+  dqq_19: "xxxxxxxxxxxxxxxxxxx Children in\
+    \ \"Area 3: protection\" and \"Area 4:\
+    \ learning\" who meet the \"minimum\"\
+    \ level: both, as filed under data\\in\\\
+    \ and work\\out\\ on the server"
+  dqq_20: "xxxxxxxxxxxxxxxxxxxx Children in\
+    \ \"Area 3: protection\" and \"Area 4:\
+    \ learning\" who meet the \"minimum\"\
+    \ level: both, as filed under data\\in\\\
+    \ and work\\out\\ on the server"
+  dqq_21: "xxxxxxxxxxxxxxxxxxxxx Children\
+    \ in \"Area 3: protection\" and \"Area\
+    \ 4: learning\" who meet the \"minimum\"\
+    \ level: both, as filed under data\\in\\\
+    \ and work\\out\\ on the server"
+  dqq_22: "xxxxxxxxxxxxxxxxxxxxxx Children\
+    \ in \"Area 3: protection\" and \"Area\
+    \ 4: learning\" who meet the \"minimum\"\
+    \ level: both, as filed under data\\in\\\
+    \ and work\\out\\ on the server"
+  dqq_23: "xxxxxxxxxxxxxxxxxxxxxxx Children\
+    \ in \"Area 3: protection\" and \"Area\
+    \ 4: learning\" who meet the \"minimum\"\
+    \ level: both, as filed under data\\in\\\
+    \ and work\\out\\ on the server"
+  dqq_24: "xxxxxxxxxxxxxxxxxxxxxxxx Children\
+    \ in \"Area 3: protection\" and \"Area\
+    \ 4: learning\" who meet the \"minimum\"\
+    \ level: both, as filed under data\\in\\\
+    \ and work\\out\\ on the server"
+  dqq_25: "xxxxxxxxxxxxxxxxxxxxxxxxx Children\
+    \ in \"Area 3: protection\" and \"Area\
+    \ 4: learning\" who meet the \"minimum\"\
+    \ level: both, as filed under data\\in\\\
+    \ and work\\out\\ on the server"
+  dqq_26: "xxxxxxxxxxxxxxxxxxxxxxxxxx Children\
+    \ in \"Area 3: protection\" and \"Area\
+    \ 4: learning\" who meet the \"minimum\"\
+    \ level: both, as filed under data\\in\\\
+    \ and work\\out\\ on the server"
+  dqq_27: "xxxxxxxxxxxxxxxxxxxxxxxxxxx Children\
+    \ in \"Area 3: protection\" and \"Area\
+    \ 4: learning\" who meet the \"minimum\"\
+    \ level: both, as filed under data\\in\\\
+    \ and work\\out\\ on the server"
+  dqq_28: "xxxxxxxxxxxxxxxxxxxxxxxxxxxx Children\
+    \ in \"Area 3: protection\" and \"Area\
+    \ 4: learning\" who meet the \"minimum\"\
+    \ level: both, as filed under data\\in\\\
+    \ and work\\out\\ on the server"
+  dqq_29: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxx Children\
+    \ in \"Area 3: protection\" and \"Area\
+    \ 4: learning\" who meet the \"minimum\"\
+    \ level: both, as filed under data\\in\\\
+    \ and work\\out\\ on the server"
+  ue_00: "Proportion d'\xE9l\xE8ves \u2014\
+    \ niveau minimum: lecture et calcul, fin\
+    \ du primaire (d\xE9finition: voir la\
+    \ note)"
+  ue_01: "x Proportion d'\xE9l\xE8ves \u2014\
+    \ niveau minimum: lecture et calcul, fin\
+    \ du primaire (d\xE9finition: voir la\
+    \ note)"
+  ue_02: "xx Proportion d'\xE9l\xE8ves \u2014\
+    \ niveau minimum: lecture et calcul, fin\
+    \ du primaire (d\xE9finition: voir la\
+    \ note)"
+  ue_03: "xxx Proportion d'\xE9l\xE8ves \u2014\
+    \ niveau minimum: lecture et calcul, fin\
+    \ du primaire (d\xE9finition: voir la\
+    \ note)"
+  ue_04: "xxxx Proportion d'\xE9l\xE8ves \u2014\
+    \ niveau minimum: lecture et calcul, fin\
+    \ du primaire (d\xE9finition: voir la\
+    \ note)"
+  ue_05: "xxxxx Proportion d'\xE9l\xE8ves\
+    \ \u2014 niveau minimum: lecture et calcul,\
+    \ fin du primaire (d\xE9finition: voir\
+    \ la note)"
+  ue_06: "xxxxxx Proportion d'\xE9l\xE8ves\
+    \ \u2014 niveau minimum: lecture et calcul,\
+    \ fin du primaire (d\xE9finition: voir\
+    \ la note)"
+  ue_07: "xxxxxxx Proportion d'\xE9l\xE8ves\
+    \ \u2014 niveau minimum: lecture et calcul,\
+    \ fin du primaire (d\xE9finition: voir\
+    \ la note)"
+  ue_08: "xxxxxxxx Proportion d'\xE9l\xE8\
+    ves \u2014 niveau minimum: lecture et\
+    \ calcul, fin du primaire (d\xE9finition:\
+    \ voir la note)"
+  ue_09: "xxxxxxxxx Proportion d'\xE9l\xE8\
+    ves \u2014 niveau minimum: lecture et\
+    \ calcul, fin du primaire (d\xE9finition:\
+    \ voir la note)"
+  ue_10: "xxxxxxxxxx Proportion d'\xE9l\xE8\
+    ves \u2014 niveau minimum: lecture et\
+    \ calcul, fin du primaire (d\xE9finition:\
+    \ voir la note)"
+  ue_11: "xxxxxxxxxxx Proportion d'\xE9l\xE8\
+    ves \u2014 niveau minimum: lecture et\
+    \ calcul, fin du primaire (d\xE9finition:\
+    \ voir la note)"
+  ue_12: "xxxxxxxxxxxx Proportion d'\xE9l\xE8\
+    ves \u2014 niveau minimum: lecture et\
+    \ calcul, fin du primaire (d\xE9finition:\
+    \ voir la note)"
+  ue_13: "xxxxxxxxxxxxx Proportion d'\xE9\
+    l\xE8ves \u2014 niveau minimum: lecture\
+    \ et calcul, fin du primaire (d\xE9finition:\
+    \ voir la note)"
+  ue_14: "xxxxxxxxxxxxxx Proportion d'\xE9\
+    l\xE8ves \u2014 niveau minimum: lecture\
+    \ et calcul, fin du primaire (d\xE9finition:\
+    \ voir la note)"
+  ue_15: "xxxxxxxxxxxxxxx Proportion d'\xE9\
+    l\xE8ves \u2014 niveau minimum: lecture\
+    \ et calcul, fin du primaire (d\xE9finition:\
+    \ voir la note)"
+  ue_16: "xxxxxxxxxxxxxxxx Proportion d'\xE9\
+    l\xE8ves \u2014 niveau minimum: lecture\
+    \ et calcul, fin du primaire (d\xE9finition:\
+    \ voir la note)"
+  ue_17: "xxxxxxxxxxxxxxxxx Proportion d'\xE9\
+    l\xE8ves \u2014 niveau minimum: lecture\
+    \ et calcul, fin du primaire (d\xE9finition:\
+    \ voir la note)"
+  ue_18: "xxxxxxxxxxxxxxxxxx Proportion d'\xE9\
+    l\xE8ves \u2014 niveau minimum: lecture\
+    \ et calcul, fin du primaire (d\xE9finition:\
+    \ voir la note)"
+  ue_19: "xxxxxxxxxxxxxxxxxxx Proportion d'\xE9\
+    l\xE8ves \u2014 niveau minimum: lecture\
+    \ et calcul, fin du primaire (d\xE9finition:\
+    \ voir la note)"
+  ue_20: "xxxxxxxxxxxxxxxxxxxx Proportion\
+    \ d'\xE9l\xE8ves \u2014 niveau minimum:\
+    \ lecture et calcul, fin du primaire (d\xE9\
+    finition: voir la note)"
+  ue_21: "xxxxxxxxxxxxxxxxxxxxx Proportion\
+    \ d'\xE9l\xE8ves \u2014 niveau minimum:\
+    \ lecture et calcul, fin du primaire (d\xE9\
+    finition: voir la note)"
+  ue_22: "xxxxxxxxxxxxxxxxxxxxxx Proportion\
+    \ d'\xE9l\xE8ves \u2014 niveau minimum:\
+    \ lecture et calcul, fin du primaire (d\xE9\
+    finition: voir la note)"
+  ue_23: "xxxxxxxxxxxxxxxxxxxxxxx Proportion\
+    \ d'\xE9l\xE8ves \u2014 niveau minimum:\
+    \ lecture et calcul, fin du primaire (d\xE9\
+    finition: voir la note)"
+  ue_24: "xxxxxxxxxxxxxxxxxxxxxxxx Proportion\
+    \ d'\xE9l\xE8ves \u2014 niveau minimum:\
+    \ lecture et calcul, fin du primaire (d\xE9\
+    finition: voir la note)"
+  ue_25: "xxxxxxxxxxxxxxxxxxxxxxxxx Proportion\
+    \ d'\xE9l\xE8ves \u2014 niveau minimum:\
+    \ lecture et calcul, fin du primaire (d\xE9\
+    finition: voir la note)"
+  ue_26: "xxxxxxxxxxxxxxxxxxxxxxxxxx Proportion\
+    \ d'\xE9l\xE8ves \u2014 niveau minimum:\
+    \ lecture et calcul, fin du primaire (d\xE9\
+    finition: voir la note)"
+  ue_27: "xxxxxxxxxxxxxxxxxxxxxxxxxxx Proportion\
+    \ d'\xE9l\xE8ves \u2014 niveau minimum:\
+    \ lecture et calcul, fin du primaire (d\xE9\
+    finition: voir la note)"
+  ue_28: "xxxxxxxxxxxxxxxxxxxxxxxxxxxx Proportion\
+    \ d'\xE9l\xE8ves \u2014 niveau minimum:\
+    \ lecture et calcul, fin du primaire (d\xE9\
+    finition: voir la note)"
+  ue_29: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxx Proportion\
+    \ d'\xE9l\xE8ves \u2014 niveau minimum:\
+    \ lecture et calcul, fin du primaire (d\xE9\
+    finition: voir la note)"
+f:
+  sq_00: 'Share of children''s households using ''improved'' sources (''basic'' or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_01: 'x Share of children''s households using ''improved'' sources (''basic'' or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_02: 'xx Share of children''s households using ''improved'' sources (''basic'' or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_03: 'xxx Share of children''s households using ''improved'' sources (''basic'' or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_04: 'xxxx Share of children''s households using ''improved'' sources (''basic'' or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_05: 'xxxxx Share of children''s households using ''improved'' sources (''basic'' or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_06: 'xxxxxx Share of children''s households using ''improved'' sources (''basic'' or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_07: 'xxxxxxx Share of children''s households using ''improved'' sources (''basic'' or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_08: 'xxxxxxxx Share of children''s households using ''improved'' sources (''basic'' or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_09: 'xxxxxxxxx Share of children''s households using ''improved'' sources (''basic'' or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_10: 'xxxxxxxxxx Share of children''s households using ''improved'' sources (''basic'' or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_11: 'xxxxxxxxxxx Share of children''s households using ''improved'' sources (''basic'' or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_12: 'xxxxxxxxxxxx Share of children''s households using ''improved'' sources (''basic'' or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_13: 'xxxxxxxxxxxxx Share of children''s households using ''improved'' sources (''basic'' or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_14: 'xxxxxxxxxxxxxx Share of children''s households using ''improved'' sources (''basic'' or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_15: 'xxxxxxxxxxxxxxx Share of children''s households using ''improved'' sources (''basic'' or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_16: 'xxxxxxxxxxxxxxxx Share of children''s households using ''improved'' sources (''basic'' or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_17: 'xxxxxxxxxxxxxxxxx Share of children''s households using ''improved'' sources (''basic'' or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_18: 'xxxxxxxxxxxxxxxxxx Share of children''s households using ''improved'' sources (''basic'' or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_19: 'xxxxxxxxxxxxxxxxxxx Share of children''s households using ''improved'' sources (''basic'' or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_20: 'xxxxxxxxxxxxxxxxxxxx Share of children''s households using ''improved'' sources (''basic'' or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_21: 'xxxxxxxxxxxxxxxxxxxxx Share of children''s households using ''improved'' sources (''basic'' or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_22: 'xxxxxxxxxxxxxxxxxxxxxx Share of children''s households using ''improved'' sources (''basic'' or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_23: 'xxxxxxxxxxxxxxxxxxxxxxx Share of children''s households using ''improved'' sources (''basic'' or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_24: 'xxxxxxxxxxxxxxxxxxxxxxxx Share of children''s households using ''improved'' sources (''basic'' or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_25: 'xxxxxxxxxxxxxxxxxxxxxxxxx Share of children''s households using ''improved'' sources (''basic'' or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_26: 'xxxxxxxxxxxxxxxxxxxxxxxxxx Share of children''s households using ''improved'' sources (''basic'' or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_27: 'xxxxxxxxxxxxxxxxxxxxxxxxxxx Share of children''s households using ''improved'' sources (''basic'' or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_28: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxx Share of children''s households using ''improved'' sources (''basic'' or ''safely managed'') by the survey''s own ''definition'': see note'
+  sq_29: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxx Share of children''s households using ''improved'' sources (''basic'' or ''safely managed'') by the survey''s own ''definition'': see note'
+  st_00: 'Value is one of: - none # hash - some key: value domains: - all # end note: done and a few more words to pass the width'
+  st_01: 'x Value is one of: - none # hash - some key: value domains: - all # end note: done and a few more words to pass the width'
+  st_02: 'xx Value is one of: - none # hash - some key: value domains: - all # end note: done and a few more words to pass the width'
+  st_03: 'xxx Value is one of: - none # hash - some key: value domains: - all # end note: done and a few more words to pass the width'
+  st_04: 'xxxx Value is one of: - none # hash - some key: value domains: - all # end note: done and a few more words to pass the width'
+  st_05: 'xxxxx Value is one of: - none # hash - some key: value domains: - all # end note: done and a few more words to pass the width'
+  st_06: 'xxxxxx Value is one of: - none # hash - some key: value domains: - all # end note: done and a few more words to pass the width'
+  st_07: 'xxxxxxx Value is one of: - none # hash - some key: value domains: - all # end note: done and a few more words to pass the width'
+  st_08: 'xxxxxxxx Value is one of: - none # hash - some key: value domains: - all # end note: done and a few more words to pass the width'
+  st_09: 'xxxxxxxxx Value is one of: - none # hash - some key: value domains: - all # end note: done and a few more words to pass the width'
+  st_10: 'xxxxxxxxxx Value is one of: - none # hash - some key: value domains: - all # end note: done and a few more words to pass the width'
+  st_11: 'xxxxxxxxxxx Value is one of: - none # hash - some key: value domains: - all # end note: done and a few more words to pass the width'
+  st_12: 'xxxxxxxxxxxx Value is one of: - none # hash - some key: value domains: - all # end note: done and a few more words to pass the width'
+  st_13: 'xxxxxxxxxxxxx Value is one of: - none # hash - some key: value domains: - all # end note: done and a few more words to pass the width'
+  st_14: 'xxxxxxxxxxxxxx Value is one of: - none # hash - some key: value domains: - all # end note: done and a few more words to pass the width'
+  st_15: 'xxxxxxxxxxxxxxx Value is one of: - none # hash - some key: value domains: - all # end note: done and a few more words to pass the width'
+  st_16: 'xxxxxxxxxxxxxxxx Value is one of: - none # hash - some key: value domains: - all # end note: done and a few more words to pass the width'
+  st_17: 'xxxxxxxxxxxxxxxxx Value is one of: - none # hash - some key: value domains: - all # end note: done and a few more words to pass the width'
+  st_18: 'xxxxxxxxxxxxxxxxxx Value is one of: - none # hash - some key: value domains: - all # end note: done and a few more words to pass the width'
+  st_19: 'xxxxxxxxxxxxxxxxxxx Value is one of: - none # hash - some key: value domains: - all # end note: done and a few more words to pass the width'
+  st_20: 'xxxxxxxxxxxxxxxxxxxx Value is one of: - none # hash - some key: value domains: - all # end note: done and a few more words to pass the width'
+  st_21: 'xxxxxxxxxxxxxxxxxxxxx Value is one of: - none # hash - some key: value domains: - all # end note: done and a few more words to pass the width'
+  st_22: 'xxxxxxxxxxxxxxxxxxxxxx Value is one of: - none # hash - some key: value domains: - all # end note: done and a few more words to pass the width'
+  st_23: 'xxxxxxxxxxxxxxxxxxxxxxx Value is one of: - none # hash - some key: value domains: - all # end note: done and a few more words to pass the width'
+  st_24: 'xxxxxxxxxxxxxxxxxxxxxxxx Value is one of: - none # hash - some key: value domains: - all # end note: done and a few more words to pass the width'
+  st_25: 'xxxxxxxxxxxxxxxxxxxxxxxxx Value is one of: - none # hash - some key: value domains: - all # end note: done and a few more words to pass the width'
+  st_26: 'xxxxxxxxxxxxxxxxxxxxxxxxxx Value is one of: - none # hash - some key: value domains: - all # end note: done and a few more words to pass the width'
+  st_27: 'xxxxxxxxxxxxxxxxxxxxxxxxxxx Value is one of: - none # hash - some key: value domains: - all # end note: done and a few more words to pass the width'
+  st_28: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxx Value is one of: - none # hash - some key: value domains: - all # end note: done and a few more words to pass the width'
+  st_29: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxx Value is one of: - none # hash - some key: value domains: - all # end note: done and a few more words to pass the width'
+  nl_00: 'First paragraph with a colon: here and more words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_01: 'x First paragraph with a colon: here and more words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_02: 'xx First paragraph with a colon: here and more words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_03: 'xxx First paragraph with a colon: here and more words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_04: 'xxxx First paragraph with a colon: here and more words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_05: 'xxxxx First paragraph with a colon: here and more words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_06: 'xxxxxx First paragraph with a colon: here and more words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_07: 'xxxxxxx First paragraph with a colon: here and more words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_08: 'xxxxxxxx First paragraph with a colon: here and more words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_09: 'xxxxxxxxx First paragraph with a colon: here and more words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_10: 'xxxxxxxxxx First paragraph with a colon: here and more words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_11: 'xxxxxxxxxxx First paragraph with a colon: here and more words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_12: 'xxxxxxxxxxxx First paragraph with a colon: here and more words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_13: 'xxxxxxxxxxxxx First paragraph with a colon: here and more words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_14: 'xxxxxxxxxxxxxx First paragraph with a colon: here and more words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_15: 'xxxxxxxxxxxxxxx First paragraph with a colon: here and more words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_16: 'xxxxxxxxxxxxxxxx First paragraph with a colon: here and more words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_17: 'xxxxxxxxxxxxxxxxx First paragraph with a colon: here and more words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_18: 'xxxxxxxxxxxxxxxxxx First paragraph with a colon: here and more words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_19: 'xxxxxxxxxxxxxxxxxxx First paragraph with a colon: here and more words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_20: 'xxxxxxxxxxxxxxxxxxxx First paragraph with a colon: here and more words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_21: 'xxxxxxxxxxxxxxxxxxxxx First paragraph with a colon: here and more words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_22: 'xxxxxxxxxxxxxxxxxxxxxx First paragraph with a colon: here and more words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_23: 'xxxxxxxxxxxxxxxxxxxxxxx First paragraph with a colon: here and more words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_24: 'xxxxxxxxxxxxxxxxxxxxxxxx First paragraph with a colon: here and more words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_25: 'xxxxxxxxxxxxxxxxxxxxxxxxx First paragraph with a colon: here and more words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_26: 'xxxxxxxxxxxxxxxxxxxxxxxxxx First paragraph with a colon: here and more words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_27: 'xxxxxxxxxxxxxxxxxxxxxxxxxxx First paragraph with a colon: here and more words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_28: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxx First paragraph with a colon: here and more words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  nl_29: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxx First paragraph with a colon: here and more words to pass the width
+
+    Second paragraph: also long enough to be wrapped at eighty columns'
+  dq_00: "Percentage of the population using an improved facility that is not shared with other households (improved facilities include: flush or pour flush to piped systems)"
+  dq_01: "x Percentage of the population using an improved facility that is not shared with other households (improved facilities include: flush or pour flush to piped systems)"
+  dq_02: "xx Percentage of the population using an improved facility that is not shared with other households (improved facilities include: flush or pour flush to piped systems)"
+  dq_03: "xxx Percentage of the population using an improved facility that is not shared with other households (improved facilities include: flush or pour flush to piped systems)"
+  dq_04: "xxxx Percentage of the population using an improved facility that is not shared with other households (improved facilities include: flush or pour flush to piped systems)"
+  dq_05: "xxxxx Percentage of the population using an improved facility that is not shared with other households (improved facilities include: flush or pour flush to piped systems)"
+  dq_06: "xxxxxx Percentage of the population using an improved facility that is not shared with other households (improved facilities include: flush or pour flush to piped systems)"
+  dq_07: "xxxxxxx Percentage of the population using an improved facility that is not shared with other households (improved facilities include: flush or pour flush to piped systems)"
+  dq_08: "xxxxxxxx Percentage of the population using an improved facility that is not shared with other households (improved facilities include: flush or pour flush to piped systems)"
+  dq_09: "xxxxxxxxx Percentage of the population using an improved facility that is not shared with other households (improved facilities include: flush or pour flush to piped systems)"
+  dq_10: "xxxxxxxxxx Percentage of the population using an improved facility that is not shared with other households (improved facilities include: flush or pour flush to piped systems)"
+  dq_11: "xxxxxxxxxxx Percentage of the population using an improved facility that is not shared with other households (improved facilities include: flush or pour flush to piped systems)"
+  dq_12: "xxxxxxxxxxxx Percentage of the population using an improved facility that is not shared with other households (improved facilities include: flush or pour flush to piped systems)"
+  dq_13: "xxxxxxxxxxxxx Percentage of the population using an improved facility that is not shared with other households (improved facilities include: flush or pour flush to piped systems)"
+  dq_14: "xxxxxxxxxxxxxx Percentage of the population using an improved facility that is not shared with other households (improved facilities include: flush or pour flush to piped systems)"
+  dq_15: "xxxxxxxxxxxxxxx Percentage of the population using an improved facility that is not shared with other households (improved facilities include: flush or pour flush to piped systems)"
+  dq_16: "xxxxxxxxxxxxxxxx Percentage of the population using an improved facility that is not shared with other households (improved facilities include: flush or pour flush to piped systems)"
+  dq_17: "xxxxxxxxxxxxxxxxx Percentage of the population using an improved facility that is not shared with other households (improved facilities include: flush or pour flush to piped systems)"
+  dq_18: "xxxxxxxxxxxxxxxxxx Percentage of the population using an improved facility that is not shared with other households (improved facilities include: flush or pour flush to piped systems)"
+  dq_19: "xxxxxxxxxxxxxxxxxxx Percentage of the population using an improved facility that is not shared with other households (improved facilities include: flush or pour flush to piped systems)"
+  dq_20: "xxxxxxxxxxxxxxxxxxxx Percentage of the population using an improved facility that is not shared with other households (improved facilities include: flush or pour flush to piped systems)"
+  dq_21: "xxxxxxxxxxxxxxxxxxxxx Percentage of the population using an improved facility that is not shared with other households (improved facilities include: flush or pour flush to piped systems)"
+  dq_22: "xxxxxxxxxxxxxxxxxxxxxx Percentage of the population using an improved facility that is not shared with other households (improved facilities include: flush or pour flush to piped systems)"
+  dq_23: "xxxxxxxxxxxxxxxxxxxxxxx Percentage of the population using an improved facility that is not shared with other households (improved facilities include: flush or pour flush to piped systems)"
+  dq_24: "xxxxxxxxxxxxxxxxxxxxxxxx Percentage of the population using an improved facility that is not shared with other households (improved facilities include: flush or pour flush to piped systems)"
+  dq_25: "xxxxxxxxxxxxxxxxxxxxxxxxx Percentage of the population using an improved facility that is not shared with other households (improved facilities include: flush or pour flush to piped systems)"
+  dq_26: "xxxxxxxxxxxxxxxxxxxxxxxxxx Percentage of the population using an improved facility that is not shared with other households (improved facilities include: flush or pour flush to piped systems)"
+  dq_27: "xxxxxxxxxxxxxxxxxxxxxxxxxxx Percentage of the population using an improved facility that is not shared with other households (improved facilities include: flush or pour flush to piped systems)"
+  dq_28: "xxxxxxxxxxxxxxxxxxxxxxxxxxxx Percentage of the population using an improved facility that is not shared with other households (improved facilities include: flush or pour flush to piped systems)"
+  dq_29: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxx Percentage of the population using an improved facility that is not shared with other households (improved facilities include: flush or pour flush to piped systems)"
+  dqq_00: "Children in \"Area 3: protection\" and \"Area 4: learning\" who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\ on the server"
+  dqq_01: "x Children in \"Area 3: protection\" and \"Area 4: learning\" who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\ on the server"
+  dqq_02: "xx Children in \"Area 3: protection\" and \"Area 4: learning\" who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\ on the server"
+  dqq_03: "xxx Children in \"Area 3: protection\" and \"Area 4: learning\" who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\ on the server"
+  dqq_04: "xxxx Children in \"Area 3: protection\" and \"Area 4: learning\" who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\ on the server"
+  dqq_05: "xxxxx Children in \"Area 3: protection\" and \"Area 4: learning\" who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\ on the server"
+  dqq_06: "xxxxxx Children in \"Area 3: protection\" and \"Area 4: learning\" who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\ on the server"
+  dqq_07: "xxxxxxx Children in \"Area 3: protection\" and \"Area 4: learning\" who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\ on the server"
+  dqq_08: "xxxxxxxx Children in \"Area 3: protection\" and \"Area 4: learning\" who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\ on the server"
+  dqq_09: "xxxxxxxxx Children in \"Area 3: protection\" and \"Area 4: learning\" who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\ on the server"
+  dqq_10: "xxxxxxxxxx Children in \"Area 3: protection\" and \"Area 4: learning\" who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\ on the server"
+  dqq_11: "xxxxxxxxxxx Children in \"Area 3: protection\" and \"Area 4: learning\" who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\ on the server"
+  dqq_12: "xxxxxxxxxxxx Children in \"Area 3: protection\" and \"Area 4: learning\" who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\ on the server"
+  dqq_13: "xxxxxxxxxxxxx Children in \"Area 3: protection\" and \"Area 4: learning\" who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\ on the server"
+  dqq_14: "xxxxxxxxxxxxxx Children in \"Area 3: protection\" and \"Area 4: learning\" who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\ on the server"
+  dqq_15: "xxxxxxxxxxxxxxx Children in \"Area 3: protection\" and \"Area 4: learning\" who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\ on the server"
+  dqq_16: "xxxxxxxxxxxxxxxx Children in \"Area 3: protection\" and \"Area 4: learning\" who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\ on the server"
+  dqq_17: "xxxxxxxxxxxxxxxxx Children in \"Area 3: protection\" and \"Area 4: learning\" who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\ on the server"
+  dqq_18: "xxxxxxxxxxxxxxxxxx Children in \"Area 3: protection\" and \"Area 4: learning\" who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\ on the server"
+  dqq_19: "xxxxxxxxxxxxxxxxxxx Children in \"Area 3: protection\" and \"Area 4: learning\" who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\ on the server"
+  dqq_20: "xxxxxxxxxxxxxxxxxxxx Children in \"Area 3: protection\" and \"Area 4: learning\" who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\ on the server"
+  dqq_21: "xxxxxxxxxxxxxxxxxxxxx Children in \"Area 3: protection\" and \"Area 4: learning\" who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\ on the server"
+  dqq_22: "xxxxxxxxxxxxxxxxxxxxxx Children in \"Area 3: protection\" and \"Area 4: learning\" who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\ on the server"
+  dqq_23: "xxxxxxxxxxxxxxxxxxxxxxx Children in \"Area 3: protection\" and \"Area 4: learning\" who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\ on the server"
+  dqq_24: "xxxxxxxxxxxxxxxxxxxxxxxx Children in \"Area 3: protection\" and \"Area 4: learning\" who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\ on the server"
+  dqq_25: "xxxxxxxxxxxxxxxxxxxxxxxxx Children in \"Area 3: protection\" and \"Area 4: learning\" who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\ on the server"
+  dqq_26: "xxxxxxxxxxxxxxxxxxxxxxxxxx Children in \"Area 3: protection\" and \"Area 4: learning\" who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\ on the server"
+  dqq_27: "xxxxxxxxxxxxxxxxxxxxxxxxxxx Children in \"Area 3: protection\" and \"Area 4: learning\" who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\ on the server"
+  dqq_28: "xxxxxxxxxxxxxxxxxxxxxxxxxxxx Children in \"Area 3: protection\" and \"Area 4: learning\" who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\ on the server"
+  dqq_29: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxx Children in \"Area 3: protection\" and \"Area 4: learning\" who meet the \"minimum\" level: both, as filed under data\\in\\ and work\\out\\ on the server"
+  ue_00: "Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_01: "x Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_02: "xx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_03: "xxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_04: "xxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_05: "xxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_06: "xxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_07: "xxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_08: "xxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_09: "xxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_10: "xxxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_11: "xxxxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_12: "xxxxxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_13: "xxxxxxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_14: "xxxxxxxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_15: "xxxxxxxxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_16: "xxxxxxxxxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_17: "xxxxxxxxxxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_18: "xxxxxxxxxxxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_19: "xxxxxxxxxxxxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_20: "xxxxxxxxxxxxxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_21: "xxxxxxxxxxxxxxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_22: "xxxxxxxxxxxxxxxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_23: "xxxxxxxxxxxxxxxxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_24: "xxxxxxxxxxxxxxxxxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_25: "xxxxxxxxxxxxxxxxxxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_26: "xxxxxxxxxxxxxxxxxxxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_27: "xxxxxxxxxxxxxxxxxxxxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_28: "xxxxxxxxxxxxxxxxxxxxxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul, fin du primaire (d\xE9finition: voir la note)"
+  ue_29: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxx Proportion d'\xE9l\xE8ves \u2014 niveau minimum: lecture et calcul, fin du primaire (d\xE9finition: voir la note)"

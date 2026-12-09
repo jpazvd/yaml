@@ -1,4 +1,4 @@
-v 3.0.1
+v 3.0.2
 d 'YAML': Stata module for YAML file processing
 d 
 d yaml is a unified Stata command for reading, writing, and manipulating

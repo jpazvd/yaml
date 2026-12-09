@@ -118,6 +118,9 @@ qa/fixtures/*.yaml
 # ...except the consumer-contract fixtures (CON), which are source: the CON
 # tests run without fixtures.zip.
 !qa/fixtures/contract_*.yaml
+# ...and the REG-24 fixture, which is written by a script
+# (scripts/make_wrapped_quoted_fixture.py) and reviewed as text.
+!qa/fixtures/wrapped_quoted.yaml
 
 # R&R staging run directory (generated; audit-trail files ship in the SJ package zip).
 # R&R* so each round is covered. This directory holds copies of src/ that are

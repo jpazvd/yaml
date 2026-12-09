@@ -6,8 +6,8 @@ This folder contains QA protocols and scripts for validating the `yaml` Stata mo
 
 | Metric | Value |
 |--------|-------|
-| **Total Tests** | 46 |
-| **Test Families** | ENV (4), EX (3), REG (23), FEAT (9), INT (3), CON (4) |
+| **Total Tests** | 47 |
+| **Test Families** | ENV (4), EX (3), REG (24), FEAT (9), INT (3), CON (4) |
 | **Runner** | `qa/run_tests.do` |
 | **Log file** | `qa/logs/run_tests.log` (gitignored) |
 | **History** | `qa/test_history.txt` |
@@ -68,7 +68,7 @@ Runs example scripts to validate core workflows.
 | EX-02 | `examples/test_yaml_improvements.do` |
 | EX-03 | `examples/yaml_basic_examples.do` |
 
-### 3. Regression Tests (REG) - 23 tests
+### 3. Regression Tests (REG) - 24 tests
 Targeted regression tests for specific bug fixes. Every fixed bug gets a REG
 test that fails before the fix and passes after, so a regression cannot pass
 silently.
@@ -98,6 +98,7 @@ silently.
 | REG-21 | canonical parser reads lines with a backtick or a `"'` pair: comments, values, block scalar, continuation, list items; also `stream` and `locals` (#42) | v2.1.0 |
 | REG-22 | fastread returns the canonical rows: both parsers compared row by row (no option, blockscalars, rawkeys) on fixtures with backticks and `"'` pairs, lists of mappings, odd shapes and a line over 32,768 characters, and on every YAML file in examples/data and qa/fixtures; fields() and listkeys() (#51) | v3.0.0 |
 | REG-23 | a quoted value or list item over several lines is read whole, as PyYAML reads it, by all three readers (canonical, fastread, bulk): continuation lines with a colon, `- ` or `#`, blank lines, `''`; a quote that never closes, or is cut off by a shallower line, is kept as written; fails on 3.0.0 (#61) | v3.0.1 |
+| REG-24 | a quoted value reads the same wrapped over several lines as on one line, in all three readers: a fixture written by PyYAML (`qa/fixtures/wrapped_quoted.yaml`, rebuilt by `scripts/make_wrapped_quoted_fixture.py`) holds the same 180 values written at width 80, at width 40 and unwrapped, with the wrap point sliding across each sentence; the unwrapped sentences are checked against typed text. Hand-written values with typed expectations (LF and CRLF) and a list of mappings cover a first line ending in an escaped quote, the escaped line break of double quotes, wrapped list items and one-line values that end in an escaped quote. Counterfactual as REG-17: the 3.0.1 readers are taken from git and must fail (#64) | v3.0.2 |
 
 REG-17 is the pattern worth copying. It materialises the *previous* build from
 git history, asserts the bug still reproduces against it, and only then asserts
@@ -208,7 +209,7 @@ do qa/scripts/test_consumer_contracts.do CON-03    // one
 | `fixtures/` | Test fixtures and sample YAML files |
 | `legacy/` | Legacy QA artifacts kept for reference |
 | `logs/` | Execution logs (gitignored) |
-| `scripts/` | Test scripts (36 do-files) |
+| `scripts/` | Test scripts (38 do-files) |
 | `tmp/` | Scratch space written during a run (gitignored) |
 
 ## Entry Points
