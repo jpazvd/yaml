@@ -58,6 +58,7 @@ foreach arg of local args {
 		di as text "  REG-21   canonical parser reads backticks and quote pairs (#42)"
 		di as text "  REG-22   fastread returns the canonical rows (parity on every YAML file) (#51)"
 		di as text "  REG-23   a quoted value over several lines is read whole, all readers (#61)"
+		di as text "  REG-24   a quoted value reads the same wrapped and unwrapped, all readers (#64)"
 		di as text ""
 		di as text "  Feature Tests (v1.6.0):"
 		di as text "  FEAT-01  embedded double quotes via Mata st_sstore"
@@ -730,6 +731,30 @@ if "`target_test'" == "" | "`target_test'" == "REG-23" {
 	}
 	else {
 		test_fail, id("REG-23") msg("test_issue61_multiline.do failed (rc=`erc')")
+	}
+}
+
+* REG-24: a quoted value reads the same wrapped over several lines as on one
+* line, in the canonical parser, fastread and bulk (issue #64). The fixture
+* qa/fixtures/wrapped_quoted.yaml is written by PyYAML: the same 180 values
+* at width 80, at width 40 and unwrapped, with the wrap point sliding across
+* each sentence, so a line ends in '' or in a backslash and opens with "- ",
+* "#" or an escaped space. Hand-written values with typed expectations add
+* wrapped list items, a CRLF file, a list of mappings and one-line values
+* that end in an escaped quote. The test takes the 3.0.1 readers from git
+* and requires them to fail: the canonical parser cut a value whose first
+* line ends in an escaped quote, and all three readers kept the backslashes
+* of an escaped line break in double quotes.
+if "`target_test'" == "" | "`target_test'" == "REG-24" {
+	test_start, id("REG-24") desc("a quoted value reads the same wrapped and unwrapped, all readers (#64)")
+	capture quietly do "`qadir'/scripts/test_issue64_wrapped.do"
+	local erc = _rc
+	qui do "`qadir'/_define_helpers.do"
+	if `erc' == 0 {
+		test_pass, id("REG-24")
+	}
+	else {
+		test_fail, id("REG-24") msg("test_issue64_wrapped.do failed (rc=`erc')")
 	}
 }
 

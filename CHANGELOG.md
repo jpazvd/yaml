@@ -2,6 +2,65 @@
 
 All notable changes to the yaml Stata package will be documented in this file.
 
+## [3.0.2] - 2026-12-09
+
+A quoted value now reads the same wrapped over several lines as on one
+line, in all three readers. Two shapes that YAML writers produce were still
+misread in 3.0.1.
+
+### Fixed
+
+- **First line ending in an escaped quote (#64).** The default parser
+  stripped a "matching" pair of outer quotes before it tested whether the
+  quote was still open. A first line that ends in `''` or `\"` opens and
+  ends with the same quote character, so it passed for a closed value: the
+  value was cut there and the next line was read as a key. PyYAML writes
+  this shape whenever the wrap falls after a quoted word or a trailing
+  apostrophe. `fastread` and `bulk` tested first and were right, so the
+  readers disagreed; the default parser now tests first too.
+- **Escaped line break in double quotes (#64).** In a double-quoted value a
+  backslash that ends a line escapes the line break: the two lines join
+  with nothing between them, and an escaped space that opens the next line
+  is that space. PyYAML wraps every double-quoted value this way, and it
+  writes double quotes for any non-ASCII text unless `allow_unicode=True`.
+  All three readers kept the backslashes and added a space, so the same
+  value read differently wrapped and unwrapped. Every other backslash
+  sequence is kept as written, as before. Two backslashes at the line end
+  are an escaped backslash: both are kept and the line break is a space.
+- **A value ending in an escaped quote, in a list of mappings.** A quoted
+  value of the inline key of a list item (`-   name: "..."`) now runs on
+  only over lines deeper than that key, whatever the space after the dash.
+  A one-line double-quoted value that ends in a backslash, such as a
+  directory name, is not valid YAML (its last quote is escaped) but is read
+  as written; with four columns between dash and key it could be joined to
+  the next key of the same item. This applies to the default parser and to
+  `fastread`; `bulk` does not read lists of mappings.
+
+### Known limits
+
+- A one-line double-quoted value that ends in a backslash is still joined
+  to a following line when that line is deeper than its key and holds a
+  double quote. PyYAML rejects such a file.
+- Blanks after a backslash at the end of a line are ignored: the backslash
+  is read as an escaped line break. PyYAML reads an escaped space there.
+  No YAML writer produces this; it takes a hand-edited file.
+
+### Tests
+
+- REG-24 (`qa/scripts/test_issue64_wrapped.do`): a fixture written by
+  PyYAML (`qa/fixtures/wrapped_quoted.yaml`, rebuilt by
+  `scripts/make_wrapped_quoted_fixture.py`) holds the same 180 values three
+  times: written at width 80, at width 40 and unwrapped. Six sentences are
+  each written 30 times behind a filler prefix of 0 to 29 characters, so the
+  wrap point slides across them. Every wrapped value must equal its
+  unwrapped twin in all three readers, and the six unwrapped sentences must
+  equal the text typed in the test. Hand-written values with typed
+  expectations add a blank line after an escaped line break, wrapped list
+  items, one-line values that end in an escaped quote, a CRLF copy of the
+  file, and a list of mappings. The test needs no Python. It takes the
+  3.0.1 readers from git and requires them to fail (skipped when git or the
+  tag is not available).
+
 ## [3.0.1] - 2026-12-09
 
 A quoted value that runs over several lines is read whole by all three
