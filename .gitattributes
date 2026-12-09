@@ -1,0 +1,10 @@
+# Append-only QA run history. The union driver keeps BOTH sides on a merge
+# conflict instead of asking a human to choose one, which is always wrong for
+# an append-only log: on 2026-08-06 a hand-resolved conflict silently dropped
+# a branch's runs (49 + 48 entries resolved to 48). Consolidation afterwards
+# deduplicates and re-sorts, so union's ordering artefacts are transient.
+qa/test_history.txt merge=union
+
+# Generated fixture, written with LF line ends. No conversion on checkout, so
+# that the generator reproduces the tracked file byte for byte on any clone.
+qa/fixtures/wrapped_quoted.yaml -text
