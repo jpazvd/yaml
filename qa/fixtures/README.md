@@ -1,42 +1,24 @@
 # QA Fixtures
 
-YAML test fixtures for the QA test suite.
-
-## Auto-extraction
-
-Most YAML files are **not tracked in git** to keep the repository small.
-They are stored in `fixtures.zip` and automatically extracted when you
-run the QA suite for the first time. One fixture is tracked as it is and is
-not in the zip: `wrapped_quoted.yaml`, the fixture of REG-24. It is written
-by `scripts/make_wrapped_quoted_fixture.py`; do not edit it by hand, and
-leave it out of `fixtures.zip`.
+YAML test fixtures for the QA test suite. Every fixture is tracked in git as
+plain text, so it can be reviewed in a diff and checked by the public sync's
+guard. There is no archive to unpack: run the suite straight from a fresh
+clone.
 
 ```stata
 cd <repo-root>
 do qa/run_tests.do
 ```
 
-## Manual extraction
+One fixture is generated: `wrapped_quoted.yaml`, the fixture of REG-24. It is
+written by `scripts/make_wrapped_quoted_fixture.py`; do not edit it by hand.
 
-If automatic extraction fails, extract manually:
+## Adding or changing a fixture
 
-**Windows (PowerShell):**
-```powershell
-Expand-Archive -Path qa/fixtures/fixtures.zip -DestinationPath qa/fixtures -Force
-```
+Edit or add the `.yaml` file here and commit it. Do not pack fixtures into an
+archive. The sync to the public repo rejects binary files, because its
+checks for private names and local paths can only read text.
 
-**Unix/macOS:**
-```bash
-unzip -o qa/fixtures/fixtures.zip -d qa/fixtures
-```
-
-## Updating fixtures
-
-After modifying or adding YAML fixtures, update the zip:
-
-```powershell
-cd qa/fixtures
-Compress-Archive -Path (Get-ChildItem *.yaml -Exclude wrapped_quoted.yaml) -DestinationPath fixtures.zip -Force
-```
-
-Then commit `fixtures.zip` (the YAML files in it are gitignored).
+The large `_wbopendata_indicators.yaml` fixture is not tracked (it is
+gitignored and downloaded separately); the tests that use it skip when it is
+absent.

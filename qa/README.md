@@ -221,7 +221,6 @@ do qa/scripts/test_consumer_contracts.do CON-03    // one
 | `TESTING_GUIDE.md` | How to run QA locally |
 | `test_history.txt` | Append-only record of every QA run (see note) |
 | `_define_helpers.do` | Helper programs |
-| `_unpack_fixtures.do` | Fixture extraction |
 
 ### About `test_history.txt`
 
