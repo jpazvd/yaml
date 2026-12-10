@@ -74,7 +74,7 @@ roster now, and this is not it.
 
 ## Required Fixtures
 
-Fixtures are extracted automatically from `qa/fixtures/fixtures.zip` on first run.
+Fixtures are tracked as plain text in `qa/fixtures/`; see its README.
 
 Key fixtures:
 - `fixtures/indicators.yaml` - Test indicator metadata

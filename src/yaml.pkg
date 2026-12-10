@@ -16,7 +16,7 @@ d License: MIT
 d 
 d Author: João Pedro Azevedo
 d Webpage: https://jpazvd.github.io
-d Support: https://github.com/jpazvd/yaml-dev
+d Support: https://github.com/jpazvd/yaml
 d 
 f y/yaml.ado
 f y/yaml_read.ado
